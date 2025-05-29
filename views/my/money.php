@@ -43,7 +43,7 @@ $pagebuilder->setlegacy(true);
         padding: 50px;
     }
 </style>
-
+<?=$pagebuilder->build_component("status", ["status"=>"confirm", "msg"=>"This page is currently not functional and is a bit broken. Please stay tuned."]);?>
 <div class="MyMoneyPage text">
     <div class="WhiteSquareTabsContainer">
         <ul class="SquareTabsContainer">
