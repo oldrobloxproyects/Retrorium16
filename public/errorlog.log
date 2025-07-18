@@ -79824,3 +79824,87 @@ Stack trace:
 #6 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
 #7 {main}
 
+PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'watrbx2015.csrftokens' doesn't exist in /www/wwwroot/watrbx.xyz/vendor/usmanhalalit/pixie/src/Pixie/QueryBuilder/QueryBuilderHandler.php:159
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/vendor/usmanhalalit/pixie/src/Pixie/QueryBuilder/QueryBuilderHandler.php(159): PDOStatement->execute()
+#1 /www/wwwroot/watrbx.xyz/vendor/usmanhalalit/pixie/src/Pixie/QueryBuilder/QueryBuilderHandler.php(333): Pixie\QueryBuilder\QueryBuilderHandler->statement()
+#2 /www/wwwroot/watrbx.xyz/vendor/usmanhalalit/pixie/src/Pixie/QueryBuilder/QueryBuilderHandler.php(364): Pixie\QueryBuilder\QueryBuilderHandler->doInsert()
+#3 /www/wwwroot/watrbx.xyz/classes/watrlabs/authentication.php(586): Pixie\QueryBuilder\QueryBuilderHandler->insert()
+#4 /www/wwwroot/watrbx.xyz/routes/webhandler.php(107): watrlabs\authentication->createcsrf()
+#5 [internal function]: watrlabs\router\Routing->{closure}()
+#6 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#7 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#8 {main}
+
+ErrorException: Attempt to read property "jobid" on null in /www/wwwroot/watrbx.xyz/routes/apihandler.php:2380
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/apihandler.php(2380): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
+ErrorException: Attempt to read property "jobid" on null in /www/wwwroot/watrbx.xyz/routes/apihandler.php:2380
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/apihandler.php(2380): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
+ErrorException: Undefined variable $_COOKIES in /www/wwwroot/watrbx.xyz/routes/webhandler.php:162
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/webhandler.php(162): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
+ErrorException: Undefined array key "csrftokens" in /www/wwwroot/watrbx.xyz/routes/webhandler.php:162
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/webhandler.php(162): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
+ErrorException: Attempt to read property "is_admin" on null in /www/wwwroot/watrbx.xyz/routes/apihandler.php:120
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/apihandler.php(120): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
+ErrorException: Undefined variable $session in /www/wwwroot/watrbx.xyz/routes/studiohandler.php:33
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/studiohandler.php(33): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
+ErrorException: Undefined variable $session in /www/wwwroot/watrbx.xyz/routes/studiohandler.php:33
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/studiohandler.php(33): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
+ErrorException: Attempt to read property "is_admin" on null in /www/wwwroot/watrbx.xyz/routes/apihandler.php:120
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/apihandler.php(120): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
+ErrorException: Attempt to read property "is_admin" on null in /www/wwwroot/watrbx.xyz/routes/apihandler.php:120
+Stack trace:
+#0 /www/wwwroot/watrbx.xyz/routes/apihandler.php(120): {closure}()
+#1 [internal function]: watrlabs\router\Routing->{closure}()
+#2 /www/wwwroot/watrbx.xyz/classes/watrlabs/router/routing.php(159): call_user_func()
+#3 /www/wwwroot/watrbx.xyz/public/index.php(84): watrlabs\router\Routing->dispatch()
+#4 {main}
+
