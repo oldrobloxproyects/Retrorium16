@@ -7,7 +7,7 @@ class Grid {
 
     private $options;
 
-    function __construct($endpoint = null, $wsdl = "https://tjs-nut.pics/i/aj6uj.wsdl") {
+    function __construct($endpoint = null, $wsdl = __DIR__ . "../../../storage/aj6uj.wsdl") {
         try {
 
             $this->options = [

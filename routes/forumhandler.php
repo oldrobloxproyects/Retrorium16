@@ -125,18 +125,40 @@ $router->post("/Forum/NewReply.aspx", function() {
 
         $environment->addExtension(new CommonMarkCoreExtension());
 
+        
         $environment->addEventListener(League\CommonMark\Event\DocumentParsedEvent::class,
-            function (League\CommonMark\Event\DocumentParsedEvent $event) {
+            function ($event) {
                 $walker = $event->getDocument()->walker();
 
-                while ($event = $walker->next()) {
-                    $node = $event->getNode();
+                while ($eventNode = $walker->next()) {
+                    $node = $eventNode->getNode();
+
+                    if ($node instanceof Link) {
+                        $url = $node->getUrl();
+
+                        // no chances
+
+                        if (preg_match('/^\s*javascript:/i', $url)) {
+                            $node->detach();
+                        }
+
+                        if (preg_match('/^\s*data:/i', $url)) {
+                            $node->detach();
+                        }
+
+                        if (preg_match('/^\s*base64:/i', $url)) {
+                            $node->detach();
+                        }
+                    }
+
                     if ($node instanceof Image) {
                         $node->detach();
                     }
                 }
             }
         );
+
+        
 
         $converter = new MarkdownConverter($environment);
         $content = $converter->convert($content);

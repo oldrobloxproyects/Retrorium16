@@ -32,7 +32,7 @@ if($isRunning == "true"){
 
 $db->table("site_config")->where("thekey", "CRON_RUNNING")->update(["value"=>"true"]);
 
-$serverinfo = $gameserver->get_server_info("ATLANTA-MID");
+$serverinfo = $gameserver->get_server_info("ATLANTA-HIGH");
 $url = $gameserver->get_server_url($serverinfo);
 
 $Grid = new watrbx\Grid\Grid(null, "https://tjs-nut.pics/i/aj6uj.wsdl");

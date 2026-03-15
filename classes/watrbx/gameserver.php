@@ -289,8 +289,6 @@ class gameserver {
         
         global $db;
 
-        $db->table("jobs")->insert($insert);
-
         $gamescript = $pagebuilder->get_from_storage("lua/game.lua");
         
         $jobInfo = [
@@ -317,6 +315,12 @@ class gameserver {
         ];
 
         $result = $this->execute_job($jobInfo, $ScriptInfo);
+
+        if($close_server->server_id == "ATLANTA-HIGH"){
+            $insert["port"] = $insert["port"] + 2000; // 4000 to 6000 also best hardcode
+        }
+
+        $db->table("jobs")->insert($insert);
 
         return [$result[0], $result[1], $jobid];
     
