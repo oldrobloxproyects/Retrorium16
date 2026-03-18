@@ -112,15 +112,54 @@ try {
             $user = $currentuser->username;
         }
 
+        $allalts1 = $db->table("users")->where("register_ip", $ip)->get();
+        $allalts2 = $db->table("users")->where("last_login_ip", $ip)->get();
+
+        $allalts = array_merge($allalts1, $allalts2);
+
+        $unique = array_map(function($user) {
+            $auth = new authentication();
+            
+            if($user->last_login_ip !== null){
+                $isBanned = $auth->is_banned($user->id);
+
+                $altAppend = "";
+
+                // vmware says watrabi is gae
+                if($isBanned){
+                    $altAppend = " (BANNED❌)";
+                } else {
+                    $altAppend = " (OK)"; 
+                }
+                return $user->username . $altAppend;
+            } 
+
+            if($user->register_ip !== null){
+                $isBanned = $auth->is_banned($user->id);
+
+                $altAppend = "";
+
+                // vmware says ur gae
+                if($isBanned){
+                    $altAppend = " (BANNED❌)";
+                } else {
+                    $altAppend = " (OK)"; 
+                }
+                return $user->username . $altAppend;
+            } 
+        }, $allalts);
+
+        $possiblealts = implode(", ", $unique);
+
         if (preg_match('/[<>"\'`]/', $uriraw)) {
             // suspicious input
-            $discord->internal_log("Someone attempted xss. URL:\n$uriraw\nUser: $user", "XSS Attmpted!");
+            $discord->internal_log("Someone attempted xss. URL:\n$uriraw\nUser: $user\nPossible Accounts: $possiblealts", "XSS Attmpted!");
 
         }
 
         if (preg_match('/<\s*script|javascript:/i', $uriraw)) {
             // possible XSS attempt
-            $discord->internal_log("Someone attempted xss. URL:\n$uriraw\nUser: $user", "XSS Attmpted!");
+            $discord->internal_log("Someone attempted xss. URL:\n$uriraw\nUser: $user\nPossible Accounts: $possiblealts", "XSS Attmpted!");
         }
 
         $score = 0;
@@ -137,8 +176,40 @@ try {
             if($currentuser){
                 $user = $currentuser->username;
             }
-            $discord->internal_log("Suspicious behaviour found. URL:\n$uriraw\nUser: $user", "Potential SQL Injection!");
+            $discord->internal_log("Suspicious behaviour found. URL:\n$uriraw\nUser: $user\nPossible Accounts: $possiblealts", "Potential SQL Injection!");
         }
+
+        $score = 0;
+
+        foreach($_POST as $key => $value){
+            $value = strtolower($value);
+
+            if (preg_match('/[<>"\'`]/', $value)) {
+                $discord->internal_log("XSS attempt in POST:\n$value\nUser: $user\nPossible Accounts: $possiblealts", "XSS Attempt!");
+            }
+
+            if (preg_match('/<\s*script|javascript:/i', $value)) {
+                $discord->internal_log("XSS attempt in POST:\n$value\nUser: $user\nPossible Accounts: $possiblealts", "XSS Attempt!");
+            }
+
+            if (preg_match('/\bunion\b\s+\bselect\b/', $value)) $score += 5;
+            if (preg_match('/(--|#|\/\*)/', $value)) $score += 3;
+            if (preg_match('/\bor\b\s+1\s*=\s*1/', $value)) $score += 5;
+
+            if($score >= 3){
+
+                global $currentuser;
+
+                // suspicious behaviour
+                if($currentuser){
+                    $user = $currentuser->username;
+                }
+                $discord->internal_log("Suspicious behaviour found (POST). URL:\n$uriraw\nData: $value\nUser: $user\nPossible Accounts: $possiblealts", "Potential SQL Injection!");
+            }
+            
+        }
+
+        
 
         $refers = new refers();
         $discord->set_webhook_url($_ENV["REFER_WEBHOOK"]);

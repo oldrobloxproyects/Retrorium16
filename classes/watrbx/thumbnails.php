@@ -149,7 +149,7 @@ class thumbnails {
     public function render_asset($jobinfo){
 
         $gameserver = new gameserver();        
-        $closeserver = $gameserver->get_server_info("ATLANTA-MID"); 
+        $closeserver = $gameserver->get_server_info("ATLANTA-HIGH"); 
         $serverUri = $gameserver->get_server_url($closeserver);
 
         $theid = null;

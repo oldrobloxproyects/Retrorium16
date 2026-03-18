@@ -24,18 +24,23 @@ $discord->set_webhook_url($_ENV["CRON_WEBHOOK"]);
 
 ini_set('default_socket_timeout', 300);
 
+
+
+$serverinfo = $gameserver->get_server_info("ATLANTA-HIGH");
+$url = $gameserver->get_server_url($serverinfo);
+
+
 $isRunning = $func->get_setting("CRON_RUNNING");
 
 if($isRunning == "true"){
     die("\nCron is already running!");
 }
 
+
 $db->table("site_config")->where("thekey", "CRON_RUNNING")->update(["value"=>"true"]);
 
-$serverinfo = $gameserver->get_server_info("ATLANTA-HIGH");
-$url = $gameserver->get_server_url($serverinfo);
 
-$Grid = new watrbx\Grid\Grid(null, "https://tjs-nut.pics/i/aj6uj.wsdl");
+$Grid = new watrbx\Grid\Grid($url);
 $Close = $Grid->Close($url);
 
 $allofdem = $db->table('jobs')
