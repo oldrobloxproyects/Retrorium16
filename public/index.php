@@ -106,6 +106,12 @@ try {
         $discord = new discord();
         $discord->set_webhook_url($_ENV["SUSSY_WEBHOOK"]);
 
+        $dontlogthese = [
+            "/api/v1/login",
+            "/my/account/sendverifyemail",
+            "/api/v1/verify-captcha"
+        ];
+
         $user = "Not Logged In";
 
         if($currentuser){
@@ -185,11 +191,16 @@ try {
             $value = strtolower($value);
 
             if (preg_match('/[<>"\'`]/', $value)) {
-                $discord->internal_log("XSS attempt in POST:\n$value\nUser: $user\nPossible Accounts: $possiblealts", "XSS Attempt!");
+                if(!in_array($uriraw, $dontlogthese)){
+                    $discord->internal_log("XSS attempt in POST:\n$value\nUser: $user\nPossible Accounts: $possiblealts", "XSS Attempt!");
+                }
+                
             }
 
             if (preg_match('/<\s*script|javascript:/i', $value)) {
-                $discord->internal_log("XSS attempt in POST:\n$value\nUser: $user\nPossible Accounts: $possiblealts", "XSS Attempt!");
+                if(!in_array($uriraw, $dontlogthese)){
+                    $discord->internal_log("XSS attempt in POST:\n$value\nUser: $user\nPossible Accounts: $possiblealts", "XSS Attempt!");
+                }
             }
 
             if (preg_match('/\bunion\b\s+\bselect\b/', $value)) $score += 5;
@@ -204,8 +215,14 @@ try {
                 if($currentuser){
                     $user = $currentuser->username;
                 }
-                $discord->internal_log("Suspicious behaviour found (POST). URL:\n$uriraw\nData: $value\nUser: $user\nPossible Accounts: $possiblealts", "Potential SQL Injection!");
+
+                if(!in_array($uriraw, $dontlogthese)){
+                    $discord->internal_log("Suspicious behaviour found. URL:\n$uriraw\n$value\nUser: $user\nPossible Accounts: $possiblealts", "Potential SQL Injection!");
+                }
+
             }
+
+            $score = 0;
             
         }
 

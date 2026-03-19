@@ -82,6 +82,22 @@ $router->post('/Game/Log.ashx', function(){
                 $discord = new discord();
                 $discord->send_file($_ENV["REPLICATION_WEBHOOK"], "replication_log_".time().".txt", $json);
 
+                $alarmpings = [
+                    "nazi",
+                    "map",
+                    "Amir Yanez",
+                    "Tree Service",
+                    "AmirYanez",
+                    "ROXPLOITDECAL",
+                    "KSkyBox"
+                ];
+
+                foreach ($alarmpings as $alarmstring){
+                    if(str_contains($json, $alarmstring)){
+                        $discord->send_webhook($_ENV["REPLICATION_WEBHOOK"], "Bad Replication Alert", "<@&1400166306128461904> MAYDAY MAYDAY SOME PERSON REPLICATED $alarmstring");
+                    }
+                }
+
                 die();
 
             } catch (ErrorException $e){

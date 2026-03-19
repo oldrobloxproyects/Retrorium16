@@ -384,7 +384,6 @@ $router->post('/my/account/sendverifyemail', function(){
 
                 if($emailDotCount > 0){
                     $discord->internal_log("$currentuser->username is attempting to verify with email $email but is likely spam", "Email Verification Attempt");
-                    $discord->send_webhook($_ENV["SIGNUP_WEBHOOK"], "DIDDY ALERT", "someones trying to diddle us... <@&1400166306128461904>");
                     http_response_code(403);
                     $return = [
                         "success"=>False,
@@ -396,7 +395,6 @@ $router->post('/my/account/sendverifyemail', function(){
 
                 if (preg_match('/[b-df-hj-np-tv-z]{6,}/i', $email)){
                     $discord->internal_log("$currentuser->username is attempting to verify with email $email but is likely spam (regex)", "Email Verification Attempt");
-                    $discord->send_webhook($_ENV["SIGNUP_WEBHOOK"], "DIDDY ALERT", "someones trying to diddle us... <@&1400166306128461904>");
                     http_response_code(403);
                     $return = [
                         "success"=>False,
