@@ -152,6 +152,7 @@ $pagebuilder->buildheader();
 
      >
 </div>
+    <p class="Attention" style="text-align: center;">Please do not use your Roblox account. It will not work!</p>
                                 <div style="clear:both"></div>
                             </div>
                         </div>

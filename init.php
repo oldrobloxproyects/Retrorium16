@@ -29,7 +29,9 @@ register_shutdown_function(function () {
 
     if ($error !== null) {
         ob_clean();
+        http_response_code(500);
         header("Content-type: text/plain");
+        var_dump($error);
         die("watrbx is currently down. please try again later");
     }
 });

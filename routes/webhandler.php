@@ -101,6 +101,15 @@ $router->get("/", function() {
     }
 });
 
+$router->get("/account/signupredir", function() {
+    $page = new pagebuilder;
+    if(isset($_COOKIE["has_read"])){
+        $page::get_template("index");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
+});
+
 $router->get('/agree', function(){
     setcookie('has_read', 1, time() + 999999999, '', '.' . $_ENV["APP_DOMAIN"]);
     header("Location: /");

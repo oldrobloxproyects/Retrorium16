@@ -164,7 +164,7 @@ class authentication {
         return $colors[$bodycolor];
     }
     
-    public function createsession($author = 0) {
+    public function createsession($author = 0, $fingerprint = null) {
         
         if($this->hasaccount()){
             return false;
@@ -205,6 +205,11 @@ class authentication {
                 'data' => json_encode(array()),
                 'expiration' => $expiration
             );
+
+            if($fingerprint){
+                $data["fingerprint"] = $fingerprint;
+            }
+
             $insertId = $db->table('sessions')->insert($data);
             setcookie(".ROBLOSECURITY", $session, $expiration, "/", "." . $_ENV["APP_DOMAIN"]);
         } else {
@@ -216,6 +221,11 @@ class authentication {
                 'data' => json_encode(array()),
                 'expiration' => $expiration
             );
+
+            if($fingerprint){
+                $data["fingerprint"] = $fingerprint;
+            }
+
             $insertId = $db->table('sessions')->insert($data);
             setcookie(".ROBLOSECURITY", $session, $expiration, '/', '.' . $_ENV["APP_DOMAIN"]);
         }
@@ -841,10 +851,29 @@ class authentication {
     public function relateaccount($user){
         global $db;
         $session = $this->getsession();
+
         $userinfo = $this->getuserbyid($user);
+
+        if(!$userinfo){
+            return false;
+        }
+
         $data = array(
             'author' => $user,
         );
+
+        $db->table('sessions')->where('session', $session)->update($data);
+        return true;
+    }
+
+    public function relatefingerprint($fingerprint){
+        global $db;
+        $session = $this->getsession();
+
+        $data = array(
+            'fingerprint' => $fingerprint,
+        );
+
         $db->table('sessions')->where('session', $session)->update($data);
         return true;
     }

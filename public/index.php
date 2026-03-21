@@ -89,7 +89,8 @@ try {
             "forumhandler",
             "chathandler",
             "pbshandler",
-            "datapershandler"
+            "datapershandler",
+            "fingerprinthandler"
         ];
 
         foreach ($routers as $r) {

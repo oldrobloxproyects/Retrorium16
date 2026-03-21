@@ -4882,6 +4882,34 @@ $router->get("/UserCheck/checkifinvalidusernameforsignup", function() {
     }
 });
 
+$router->get("/UserCheck/doesusernameexist", function() {
+    header("Content-type: application/json");
+
+    $data = 0;
+    
+    if(isset($_GET["username"])){
+        $sanitize = new sanitize;
+        
+        $username = $sanitize::get($_GET["username"]);
+
+        global $db;
+        $query = $db->table('users')->where('username', '=', $username);
+        $row = $query->first();
+    
+        if($row == null){
+            http_response_code(200);
+        } else {
+            http_response_code(403);
+        }
+        
+        
+        echo json_encode(array("data"=>$data));
+    } else {
+        http_response_code(400);
+        echo json_encode(array("data"=>2));
+    }
+});
+
 $router->post('/api/v1/login', function() {
 
     $func = new sitefunctions();
