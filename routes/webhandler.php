@@ -640,6 +640,12 @@ $router->get("/download", function() {
     $page::get_template("download");
 });
 
+$router->get("/my/newaccount", function() {
+    $page = new pagebuilder;
+    $page::get_template("my/newaccount");
+});
+
+
 $router->get("/my/account", function() {
     $page = new pagebuilder;
     $page::get_template("my/account");

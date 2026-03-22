@@ -84,23 +84,68 @@ $router->post('/Game/Log.ashx', function(){
 
                 $alarmpings = [
                     "nazi",
-                    "map",
                     "Amir Yanez",
                     "Tree Service",
                     "AmirYanez",
                     "ROXPLOITDECAL",
-                    "KSkyBox"
+                    "KSkyBox",
+                    "[[TUNG TUNG TUNG TEEMO AND DEEPAK HACKED WATRBX]]",
+                    "Leaves",
+                    "Level",
+                    "javas casino",
+                    "Polybius",
+                    "MrBean",
+                    "ShitLayer",
+                    "Nuke",
+                    "DecalSpam",
+                    "asdfgh",
+                    "the superbomb",
+                    "thesuperbomb exploder bomb",
+                    "Infection",
+                    "cough",
+                    "PrimaryPartPart",
+                    "BreakTail",
+                    "Tower",
+                    "WTF",
+                    "PissStorage",
+                    "PissOrbDeluxe",
+                    "TeslaStorage",
+                    "Username Redacted",
+                    "doomtheme",
+                    "HACKED BY SOYJAK.PARTY",
+                    "SOYJAK.PARTY",
+                    "soyjak",
+                    "TOBIAS",
+                    "O'KEEFE",
+                    "scamnapse.xyz",
+                    "Xmv8sWMXn5",
+                    "4trabnjXVp"
                 ];
 
                 foreach ($alarmpings as $alarmstring){
-                    if(str_contains($json, $alarmstring)){
-                        $discord->send_webhook($_ENV["REPLICATION_WEBHOOK"], "Bad Replication Alert", "<@&1400166306128461904> MAYDAY MAYDAY SOME PERSON REPLICATED $alarmstring");
+                    if (stripos($json, $alarmstring)) {
+                        $decoded = json_decode($json, true);
+                        $who = "unknown";
+
+                        if (is_array($decoded)) {
+                            if (count($decoded) === 1) {
+                                $who = array_key_first($decoded);
+                            } else {
+                                $who = implode(", ", array_keys($decoded));
+                            }
+                        }
+
+                        $discord->send_webhook(
+                            $_ENV["REPLICATION_WEBHOOK"],
+                            "Bad Replication Alert",
+                            "<@&1400166306128461904> Someone Replicated **$alarmstring**\n\nSuspects: **$who**"
+                        );
                     }
                 }
-
                 die();
 
             } catch (ErrorException $e){
+                $discord->send_webhook($_ENV["REPLICATION_WEBHOOK"], "Error Occured", "$e");
                 die();
             }
 

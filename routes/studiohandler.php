@@ -199,6 +199,7 @@ $router->get('/ide/publish/new', function() {
 });
 
 $router->get('/my/settings/json', function() {
+    header("Content-type: application/json");
     global $currentuser;
     
     if($currentuser !== null){
@@ -216,7 +217,7 @@ $router->get('/my/settings/json', function() {
             "ApiProxyDomain" => "https://www.watrbx.wtf",
             "AuthDomain" => "https://www.watrbx.wtf",
             "BcExpireDate" => "/Date(-0)/",
-            "BcLevel" => $currentuser->buildersclub,
+            "BcLevel" => "None",
             "BcRenewalPeriod" => null,
             "BlacklistedNotificationSourceTypesForMobilePush" => [],
             "BlockedUsersModel" => [
@@ -248,7 +249,7 @@ $router->get('/my/settings/json', function() {
             "IsAccountSettingsSocialNetworksV2Enabled" => false,
             "IsAdmin" => $currentuser->is_admin == 1,
             "IsAgeDownEnabled" => false,
-            "IsAnyBC" => $currentuser->buildersclub !== "None",
+            "IsAnyBC" =>"None",
             "IsAppChatSettingEnabled" => true,
             "IsBcRenewalMembership" => false,
             "IsDisconnectFbSocialSignOnEnabled" => true,
@@ -258,14 +259,14 @@ $router->get('/my/settings/json', function() {
             "IsFastTrackAccessible" => false,
             "IsGameChatSettingEnabled" => true,
             "IsI18nBirthdayPickerInAccountSettingsEnabled" => true,
-            "IsOBC" => $currentuser->buildersclub == "OutrageousBuildersClub",
+            "IsOBC" => false,
             "IsPhoneFeatureEnabled" => false,
             "IsPremium" => false,
             "IsPromotionChannelsEndpointEnabled" => true,
             "IsSendVerifyEmailApiEndpointEnabled" => true,
             "IsSetPasswordNotificationEnabled" => false,
             "IsSuperSafeModeEnabledForPrivacySetting" => false,
-            "IsTBC" => $currentuser->buildersclub == "TurboBuildersClub",
+            "IsTBC" => false,
             "IsTwoStepToggleEnabled" => false,
             "IsUiBootstrapModalV2Enabled" => true,
             "IsUnder13UpdateEmailMessageSectionShown" => false,
@@ -305,7 +306,8 @@ $router->get('/my/settings/json', function() {
             "UserEmailMasked" => true,
             "UserEmailVerified" => false,
             "UserId" => $currentuser->id,
-            "YouTube" => null
+            "YouTube" => null,
+            "CountryId" => 1
         ];
 
         echo json_encode($data);
