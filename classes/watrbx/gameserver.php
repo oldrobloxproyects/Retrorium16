@@ -15,16 +15,12 @@ class gameserver {
     private $grid;
     private $server;
 
-    function __construct(){
-        $func = new sitefunctions();
-        $ip = $func->getip();
-
-        //$auth = new authentication();
-        //$this->connecting_user = $auth->geolocateip($ip);
-
-        $this->server = $this->get_user_server();
-        $this->grid = $this->get_grid($this->server);
-
+    public function get_server() {
+        if (!$this->server) {
+            $this->server = $this->get_user_server();
+            $this->grid = $this->get_grid($this->server);
+        }
+        return $this->server;
     }
 
     private function get_grid($server){
@@ -180,18 +176,13 @@ class gameserver {
         return $apikey; 
     }
 
-    public function is_gameserver_ip($ip){
-
+    public function is_gameserver_ip($ip) {
         global $db;
-
-        $result = $db->table("servers")->where("ip", $ip)->first();
-
-        if(!$result){
-            $result = $db->table("servers")->where("ipv6", $ip)->first();
-        }
-
+        $result = $db->table("servers")
+            ->where("ip", $ip)
+            ->orWhere("ipv6", $ip)
+            ->first();
         return $result !== null;
-        
     }
 
     public function end_job($jobid){
@@ -221,28 +212,20 @@ class gameserver {
     static function get_visits($userid, $limit = null){
         global $db;
 
-        $rows = $db->table("visits")
-            ->select($db->raw("MAX(id) as id"))
+        $visits = $db->table("visits")
+            ->select($db->raw("MAX(id) as id, universeid, MAX(time) as time"))
             ->where("userid", $userid)
             ->groupBy("universeid")
-            ->limit($limit ?: 1000) 
+            ->orderBy($db->raw("MAX(id)"), "desc")
+            ->limit($limit ?: 1000)
             ->get();
 
-        if(empty($rows)){
-            return false;
-        }
-
-        $ids = array_map(fn($row) => $row->id, $rows);
-
-        $visits = $db->table("visits")
-            ->whereIn("id", $ids)
-            ->orderBy("id", "desc")
-            ->get();
-
-        return $visits;
+        return !empty($visits) ? $visits : false;
     }
 
     public function execute_job($jobinfo, $scriptinfo, $server = null){
+
+        $this->get_server();
 
         if(!$server){
             $server = $this->server;
@@ -264,6 +247,7 @@ class gameserver {
 
     public function request_game($placeid, $context){
 
+        $this->get_server();
 
         // Context 1 - Public Game
         // Context 2 - Private Game

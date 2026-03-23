@@ -2,10 +2,10 @@
 
     global $db;
 
-
     if(!isset($asset)){
         return;
     }
+
     $boughtamount = $db->table("ownedassets")->where("assetid", $asset->id)->count();
     $creator = $auth->getuserbyid($asset->owner);
     $thumbnailurl = $thumbs->get_asset_thumb($asset->id);
@@ -20,7 +20,7 @@
                     <img title="<?=$asset->name?>" alt="<?=$asset->name?>" class="original-image " src="<?=$thumbnailurl?>">
                     <?php
 
-                        if($asset->created >= time() - 86400){
+                        if($asset->created >= time() - 86400 * 3){
                             echo '<img src="/images/b84cdb8c0e7c6cbe58e91397f91b8be8.png" alt="New">';
                         }
 

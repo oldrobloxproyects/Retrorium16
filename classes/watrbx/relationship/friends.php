@@ -13,7 +13,6 @@ class friends {
     }
 
     private function buildFriendQuery($userid, $limit = null, $offset = null) {
-
         $q1 = $this->db->table("friends")
             ->select(["users.id", "users.username"])
             ->where("friends.userid", $userid)
@@ -25,16 +24,6 @@ class friends {
             ->where("friends.friendid", $userid)
             ->where("friends.status", "accepted")
             ->join("users", "users.id", "=", "friends.userid");
-
-        if($limit){
-            $q1 = $q1->limit($limit);
-            $q2 = $q2->limit($limit);
-        }
-
-        if($offset){
-            $q1 = $q1->offset($offset);
-            $q2 = $q2->offset($offset);
-        }
 
         return [$q1, $q2];
     }
@@ -134,7 +123,7 @@ class friends {
     public function add_friend($to, $from){
         global $db;
 
-        if(!$this->has_pending($to, $from) || !$this->has_pending($from, $to)){
+        if(!$this->has_pending($to, $from) && !$this->has_pending($from, $to)){
             $insert = array(
                 "userid"=>$from,
                 "friendid"=>$to,

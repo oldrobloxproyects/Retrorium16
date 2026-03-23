@@ -2158,7 +2158,7 @@ $router->get('/ide/toolbox/items', function(){
             if(isset($_GET["keyword"])){
                 $keyword = $_GET["keyword"];
                 if($keyword !== ""){
-                    $query->where("name", "LIKE", "$keyword");
+                    $query->where("name", "LIKE", "%$keyword%");
                 }
             }
 
@@ -2191,7 +2191,7 @@ $router->get('/ide/toolbox/items', function(){
                         "EndpointType"=>"Avatar" // no idea what this means
                     ],
                     "Voting"=>[
-                        "ShowVotes"=>false,
+                        "ShowVotes"=>true,
                     ]
                 ];
             }

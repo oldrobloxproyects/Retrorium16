@@ -54,29 +54,43 @@ if($sort === 3){
 
 // popular
 
-if($sort === 1){
-    $query = $db->table("universes")->where("public", 1);
-    if(!empty($keyword)){
+if ($sort === 1) {
+    $query = $db->table("universes")
+        ->select([
+            "universes.*",
+            $db->raw("COALESCE(v.visit_count, 0) AS visits"),
+            $db->raw("COALESCE(a.active_count, 0) AS active_players")
+        ])
+        ->leftJoin(
+            $db->raw("(SELECT universeid, COUNT(*) as visit_count FROM visits GROUP BY universeid) v"),
+            "universes.assetid", "=", "v.universeid"
+        )
+        ->leftJoin(
+            $db->raw("(SELECT placeid, COUNT(*) as active_count FROM activeplayers GROUP BY placeid) a"),
+            "universes.assetid", "=", "a.placeid"
+        )
+        ->where("universes.public", 1)
+        ->orderBy("active_players", "DESC")
+        ->orderBy("visits", "DESC");
+
+    if (!empty($keyword)) {
         $safeKeyword = '%' . str_replace(['%', '_'], ['\%', '\_'], strtolower($keyword)) . '%';
-        $query->where("title", "LIKE", $safeKeyword);
+        $query->where("universes.title", "LIKE", $safeKeyword);
     }
-    $allgames = $query->get();
 
-    foreach ($allgames as &$game) {
-        $game->visits = $db->table("visits")->where("universeid", $game->assetid)->count();
-        $game->active_players = $gameserver->get_active_players($game->assetid);
-    }
-    unset($game);
-
-    usort($allgames, function ($a, $b) {
-        return [$b->active_players, $b->visits] <=> [$a->active_players, $a->visits];
-    });
-
-    $paginated = array_slice($allgames, $startrows, $maxrows);
+    // sorting and pagination now done entirely in SQL (slow as hell in php)
+    $paginated = $query->limit($maxrows)->offset($startrows)->get();
 
     foreach ($paginated as $game) {
-        $pagebuilder->build_component("game", ["game" => $game, "thumbs"=>$thumbs, "slugify"=>$slugify, "auth"=>$auth, "gameserver"=>$gameserver]);
+        $pagebuilder->build_component("game", [
+            "game"       => $game,
+            "thumbs"     => $thumbs,
+            "slugify"    => $slugify,
+            "auth"       => $auth,
+            "gameserver" => $gameserver,
+        ]);
     }
+
     die();
 }
 /*

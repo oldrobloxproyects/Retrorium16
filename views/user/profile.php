@@ -93,13 +93,11 @@ if ($userinfo->membership !== "None") {
 $headshot = $thumbs->get_user_thumb($userinfo->id, "512x512", "headshot");
 $full = $thumbs->get_user_thumb($userinfo->id, "1024x1024", "full");
 
-$currentlywearing = $db->table("wearingitems")->where("userid", $userinfo->id);
+$currentlywearing = $db->table("wearingitems")
+    ->join("assets", "assets.id", "=", "wearingitems.itemid")
+    ->where("wearingitems.userid", $userinfo->id)
+    ->get();
 
-
-$wearingitems = [];
-
-
-//$currentlywearing = $db->table("assets")->where("featured", 1)->whereIn("prodcategory", [2, 8, 11, 12, 17, 18, 19, 32])->orderBy("created", "DESC")->get();
 
 //STATS BACKEND
 
@@ -506,7 +504,7 @@ $pagebuilder->buildheader();
             <div class="profile-avatar-mask">
 
 <div class="profile-accoutrements-container" ng-controller="profileAccoutrementsController">
-<div data-numberofaccoutrements="8"
+<div data-numberofaccoutrements="<?=count($currentlywearing)?>"
      data-accoutrementsperpage="8"
      data-intouchscreen=false
      profile-accoutrements-data
@@ -515,30 +513,31 @@ $pagebuilder->buildheader();
     <div id="accoutrements-slider" class="profile-accoutrements-slider"
          profile-accoutrements-slider
          profile-accoutrements-layout="profileAccoutrementsLayout">
-                    <ul class="accoutrement-items-container">
-                <li class="accoutrement-item" ng-non-bindable>
-                    <a href="/roblox-039-r-039-baseball-cap-item?id=8">
-                        <img title="Roblox 'R' Baseball Cap" alt="Roblox 'R' Baseball Cap" class="accoutrement-image" src="/images/defaultimage.png" style="width: 100px; height: 100px;" width="100" height="100" />
-                    </a>
-                </li>
 
                 <?php
-                    
-                    foreach ($wearingitems as $item){
+                    $count = 0;
+                    foreach ($currentlywearing as $item) {
                         $itemthumb = $thumbs->get_asset_thumb($item->id);
-                        ?>
 
-                     <li class="accoutrement-item" ng-non-bindable>
-                        <a href="/item-item?id=<?=$item->id?>">
-                            <img title="<?=$item->name?>" alt="<?=$item->name?>" class="accoutrement-image" src="<?=$itemthumb?>" style="width: 100px; height: 100px;" width="100" height="100" />
-                        </a>
-                    </li>
+                        if ($count % 8 === 0) {
+                            if ($count > 0) {
+                                echo '</ul>';
+                            }
+                            echo '<ul class="accoutrement-items-container">';
+                        }
+                        $count++;
+                    ?>
+                        <li class="accoutrement-item" ng-non-bindable>
+                            <a href="/item-item?id=<?=$item->id?>">
+                                <img title="<?=$item->name?>" alt="<?=$item->name?>" class="accoutrement-image" src="<?=$itemthumb?>" style="width: 100px; height: 100px;" width="100" height="100" />
+                            </a>
+                        </li>
+                    <?php } ?>
 
-                    <? } ?>
+                    <?php if ($count > 0): ?>
+                        </ul>
+                    <?php endif; ?>
 
-                
-
-                    </ul>
 
     </div><!--profile-accoutrement-slider-->
     <div id="accoutrements-page" class="profile-accoutrements-page-container"
@@ -775,66 +774,58 @@ $pagebuilder->buildheader();
         </div>
         <div ng-show="isGridOn" class="game-grid">
             <ul class="hlist game-list" style="max-height: {{containerHeight}}px" horizontal-scroll-bar="loadMore()">
-                        <div class="game-container" data-index="0" ng-class="{'shown': 0 < visibleItems}">
+                <?php
+                    $usergames = $db->table("universes")
+                        ->where("owner", $userinfo->id)
+                        ->get();
 
-<?php
-$usergames = $db->table("universes")
-    ->where("owner", $userinfo->id)
-    ->limit(6)
-    ->get();
+                    $count = 0;
+                    
+                    foreach ($usergames as $game) {
+                        echo '<div class="game-container" data-index="'.$count.'" ng-class="{\'shown\': '.$count.' < visibleItems}">';
+                        $pagebuilder->build_component("game", ["game" => $game, "thumbs"=>$thumbs, "slugify"=>$slugify, "auth"=>$auth, "gameserver"=>$gameserver]);
+                        echo '</div>';
+                        $count++;
+                    }
 
-if(count($usergames) > 0){
-    foreach($usergames as $game){
-        $pagebuilder->build_component("game", ["game" => $game, "thumbs"=>$thumbs, "slugify"=>$slugify, "auth"=>$auth, "gameserver"=>$gameserver]);
-    }
-} else {
-    echo '<p class="section-content-off">This user has no public creations.</p>';
-}
-?>
-
-
-                        </div>
-
+                ?>
             </ul>
-
-            <a ng-click="loadMore()" class="btn rbx-btn-control-xs load-more-button" ng-show="1 > 6 * NumberOfVisibleRows">Load More</a>
+            <a ng-click="loadMore()" class="btn rbx-btn-control-xs load-more-button" ng-show="<?=$count?> > 6 * NumberOfVisibleRows">Load More</a>
         </div>
         <div id="games-switcher" class="rbx-switcher slide-switcher games" ng-hide="isGridOn" switcher itemscount="switcher.games.itemsCount" currpage="switcher.games.currPage">
-                        <ul class="slide-items-container rbx-switcher-items hlist">
-                    <li class="rbx-switcher-item profile-slide-item active" ng-class="{'active': switcher.games.currPage == 0}" data-index="0">
-                        <div class="col-sm-6 profile-slide-item-left">
-                            <div class="slide-item-emblem-container">
-                                <a href="/games/239335015/Place-7">
-                            <img class="game-item-image"
-                                 src="https://watrbx.wtf/place.png"
-                                 data-src="https://watrbx.wtf/place.png"
-                                 data-emblem-id="239335015" thumbnail='{"Final":true,"Url":"https://watrbx.wtf/place.png","RetryUrl":null}' image-retry />
+            <ul class="slide-items-container rbx-switcher-items hlist">
+                <li class="rbx-switcher-item profile-slide-item active" ng-class="{'active': switcher.games.currPage == 0}" data-index="0">
+                    <div class="col-sm-6 profile-slide-item-left">
+                        <div class="slide-item-emblem-container">
+                            <a href="/games/239335015/Place-7">
+                        <img class="game-item-image"
+                                src="https://watrbx.wtf/place.png"
+                                data-src="https://watrbx.wtf/place.png"
+                                data-emblem-id="239335015" thumbnail='{"Final":true,"Url":"https://watrbx.wtf/place.png","RetryUrl":null}' image-retry />
 
-                                </a>
-                            </div>
+                            </a>
                         </div>
-                        <div class="col-sm-6 profile-slide-item-right games">
-                            <div class="slide-item-info">
-                                <h2 class="slide-item-name games" ng-non-bindable>Work At A Pizza Place!</h2>
-                                <p class="slide-item-description games" ng-non-bindable></p>
-                            </div>
-                            <div class="slide-item-stats">
-                                <ul class="hlist">
-                                    <li class="list-item">
-                                        <p class="slide-item-stat-title rbx-font-bold">Players Online</p>
-                                        <p class="slide-item-members-count rbx-font-bold">0</p>
-                                    </li>
-                                    <li class="list-item">
-                                        <p class="slide-item-stat-title rbx-font-bold">Visits</p>
-                                        <p class="slide-item-my-rank rbx-font-bold games">0</p>
-                                    </li>
-                                </ul>
-                            </div>
+                    </div>
+                    <div class="col-sm-6 profile-slide-item-right games">
+                        <div class="slide-item-info">
+                            <h2 class="slide-item-name games" ng-non-bindable>Work At A Pizza Place!</h2>
+                            <p class="slide-item-description games" ng-non-bindable></p>
                         </div>
-                    </li>
-                        </ul>
-
-
+                        <div class="slide-item-stats">
+                            <ul class="hlist">
+                                <li class="list-item">
+                                    <p class="slide-item-stat-title rbx-font-bold">Players Online</p>
+                                    <p class="slide-item-members-count rbx-font-bold">0</p>
+                                </li>
+                                <li class="list-item">
+                                    <p class="slide-item-stat-title rbx-font-bold">Visits</p>
+                                    <p class="slide-item-my-rank rbx-font-bold games">0</p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </li>
+            </ul>
         </div>
     </div>
 

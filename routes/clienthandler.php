@@ -91,7 +91,6 @@ $router->post('/Game/Log.ashx', function(){
                     "KSkyBox",
                     "[[TUNG TUNG TUNG TEEMO AND DEEPAK HACKED WATRBX]]",
                     "Leaves",
-                    "Level",
                     "javas casino",
                     "Polybius",
                     "MrBean",
