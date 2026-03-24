@@ -1818,9 +1818,9 @@ $router->post('/moderation/filtertext/', function(){
             "filtered"=>$textfiltered
         ];
 
-        $db->table("chatlogs")->insert($insert);
+        $chatId = $db->table("chatlogs")->insert($insert);
 
-        $discord->send_webhook($_ENV["CHATLOG_WEBHOOK"], "Chat Log", $staterinfo->username . ": `" . $textfiltered . "`\n" . $staterinfo->username . " (Unfiltered):` " . $text . "`");
+        $discord->send_webhook($_ENV["CHATLOG_WEBHOOK"], "Chat Log", "(Chat ID: $chatId) -\n" . $staterinfo->username . ": `" . $textfiltered . "`\n" . $staterinfo->username . " (Unfiltered):` " . $text . "`");
 
         if($isSus){
             $discord->send_webhook($_ENV["CHATLOG_WEBHOOK"], "Chat Log Alert", "<@&1400166306128461904>");
