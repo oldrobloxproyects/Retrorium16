@@ -206,7 +206,7 @@ class gameserver {
 
     static function get_active_players($placeid){
         global $db;
-        return $db->table("activeplayers")->where("placeid", $placeid)->count();
+        return $db->table("activeplayers")->where("placeid", $placeid)->count() ?? 0;
     }
 
     static function get_visits($userid, $limit = null){

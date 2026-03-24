@@ -122,6 +122,34 @@ $pagebuilder->buildheader();
         </div>
 
         <? } ?>
+
+        <div id="recently-visited-places" class="col-xs-12 container-list home-games">
+            <div class="container-header">
+                <h3>Random Picks</h3>
+                <a href="/games?sortFilter=6" class="rbx-btn-secondary-xs btn-more">See All</a>
+            </div>
+            <ul class="hlist game-list">
+
+            
+            <?php 
+            
+            $randomlypicked = $db->table("universes")
+                ->whereNot("title", "LIKE", "%Place")
+                ->whereNot("title", "LIKE", "%Place Number:%")
+                ->orderBy($db->raw("RAND()"))
+                ->limit(6)
+                ->get();
+
+            foreach($randomlypicked as $game){
+                
+                if($game !== null){
+                    $pagebuilder->build_component("game", ["game" =>$game, "thumbs"=>$thumbs, "slugify"=>$slugify, "auth"=>$auth, "gameserver"=>$gameserver]);
+                }
+            } ?>
+
+            </ul>
+        </div>
+
                 
 
     <div class="col-xs-12 col-sm-6 home-right-col">

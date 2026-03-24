@@ -8,6 +8,8 @@ use watrbx\thumbnails;
 use watrlabs\fastflags;
 use watrbx\gamealgorithm;
 use watrbx\relationship\friends;
+use watrbx\sitefunctions;
+$func = new sitefunctions();
 $friends = new friends();
 $thumbs = new thumbnails();
 $slugify = new Slugify();
@@ -549,6 +551,33 @@ $pagebuilder->buildheader();
         <span class="profile-accoutrements-page hidden"
               ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 1}"
               ng-click="getAccoutrementsPage(1)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 2}"
+              ng-click="getAccoutrementsPage(2)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 3}"
+              ng-click="getAccoutrementsPage(3)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 4}"
+              ng-click="getAccoutrementsPage(4)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 5}"
+              ng-click="getAccoutrementsPage(5)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 6}"
+              ng-click="getAccoutrementsPage(6)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 7}"
+              ng-click="getAccoutrementsPage(7)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 8}"
+              ng-click="getAccoutrementsPage(8)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 9}"
+              ng-click="getAccoutrementsPage(9)"></span>
+        <span class="profile-accoutrements-page hidden"
+              ng-class="{'page-active': profileAccoutrementsLayout.currentPageNumber == 10}"
+              ng-click="getAccoutrementsPage(10)"></span>
     </div>
 </div>
             </div>
@@ -780,7 +809,7 @@ $pagebuilder->buildheader();
                         ->get();
 
                     $count = 0;
-                    
+
                     foreach ($usergames as $game) {
                         echo '<div class="game-container" data-index="'.$count.'" ng-class="{\'shown\': '.$count.' < visibleItems}">';
                         $pagebuilder->build_component("game", ["game" => $game, "thumbs"=>$thumbs, "slugify"=>$slugify, "auth"=>$auth, "gameserver"=>$gameserver]);
@@ -794,38 +823,53 @@ $pagebuilder->buildheader();
         </div>
         <div id="games-switcher" class="rbx-switcher slide-switcher games" ng-hide="isGridOn" switcher itemscount="switcher.games.itemsCount" currpage="switcher.games.currPage">
             <ul class="slide-items-container rbx-switcher-items hlist">
-                <li class="rbx-switcher-item profile-slide-item active" ng-class="{'active': switcher.games.currPage == 0}" data-index="0">
-                    <div class="col-sm-6 profile-slide-item-left">
-                        <div class="slide-item-emblem-container">
-                            <a href="/games/239335015/Place-7">
-                        <img class="game-item-image"
-                                src="https://watrbx.wtf/place.png"
-                                data-src="https://watrbx.wtf/place.png"
-                                data-emblem-id="239335015" thumbnail='{"Final":true,"Url":"https://watrbx.wtf/place.png","RetryUrl":null}' image-retry />
-
-                            </a>
-                        </div>
+            <?php
+            $count = 0;
+            foreach ($usergames as $game) {
+                $gameInfo = $db->table("assets")->where("id", $game->assetid);
+                $url = $thumbs->get_asset_thumb($game->assetid, "200x200");
+                $activePlayers = $gameserver->get_active_players($game->assetid);
+                $visits = $db->table("visits")->where("universeid", $game->assetid)->count();
+            ?>
+            <li class="rbx-switcher-item profile-slide-item <?= $count === 0 ? 'active' : '' ?>"
+                ng-class="{'active': switcher.games.currPage == <?= $count ?>}"
+                data-index="<?= $count ?>">
+                <div class="col-sm-6 profile-slide-item-left">
+                    <div class="slide-item-emblem-container">
+                        <a href="/games/<?=$game->id ?>/<?= $slugify->slugify($game->title) ?>">
+                            <img class="game-item-image"
+                                src="<?= $url ?>"
+                                data-src="<?= $url ?>"
+                                data-emblem-id="<?= $game->assetid ?>"
+                                thumbnail='{"Final":true,"Url":"<?= $url ?>","RetryUrl":null}'
+                                image-retry />
+                        </a>
                     </div>
-                    <div class="col-sm-6 profile-slide-item-right games">
-                        <div class="slide-item-info">
-                            <h2 class="slide-item-name games" ng-non-bindable>Work At A Pizza Place!</h2>
-                            <p class="slide-item-description games" ng-non-bindable></p>
-                        </div>
-                        <div class="slide-item-stats">
-                            <ul class="hlist">
-                                <li class="list-item">
-                                    <p class="slide-item-stat-title rbx-font-bold">Players Online</p>
-                                    <p class="slide-item-members-count rbx-font-bold">0</p>
-                                </li>
-                                <li class="list-item">
-                                    <p class="slide-item-stat-title rbx-font-bold">Visits</p>
-                                    <p class="slide-item-my-rank rbx-font-bold games">0</p>
-                                </li>
-                            </ul>
-                        </div>
+                </div>
+                <div class="col-sm-6 profile-slide-item-right games">
+                    <div class="slide-item-info">
+                        <h2 class="slide-item-name games" ng-non-bindable><?= $game->title ?></h2>
+                        <p class="slide-item-description games" ng-non-bindable><?= htmlspecialchars($game->description ?? '') ?></p>
                     </div>
-                </li>
-            </ul>
+                    <div class="slide-item-stats">
+                        <ul class="hlist">
+                            <li class="list-item">
+                                <p class="slide-item-stat-title rbx-font-bold">Players Online</p>
+                                <p class="slide-item-members-count rbx-font-bold"><?= $func->format_number($activePlayers) ?></p>
+                            </li>
+                            <li class="list-item">
+                                <p class="slide-item-stat-title rbx-font-bold">Visits</p>
+                                <p class="slide-item-my-rank rbx-font-bold games"><?= $func->format_number($visits) ?></p>
+                            </li>
+                        </ul>
+                         
+                    </div>
+                </div>
+            </li>
+            <?php $count++; } ?>
+        </ul>
+            <a class="rbx-switcher-control left" data-switch="prev"><span class="glyphicon glyphicon-chevron-left rbx-icon-carousel-left"></span></a>
+            <a class="rbx-switcher-control right" data-switch="next"><span class="glyphicon glyphicon-chevron-left rbx-icon-carousel-right"></span></a>
         </div>
     </div>
 

@@ -107,12 +107,19 @@ class thumbnails {
         return $thing;
     }
 
-    public function render_3d_item($assetid){
+    public function render_3d_item($assetid, $clothing = null){
 
         $func = new sitefunctions();
         $gameserver = new gameserver();
         $jobid = $func->createjobid();
-        $lua = file_get_contents("../storage/lua/3ditem.lua");
+        
+        if(!$clothing){
+            $lua = file_get_contents("../storage/lua/3ditem.lua");
+        } elseif($clothing == "pants") {
+            $lua = file_get_contents("../storage/lua/3dpants.lua");
+        } elseif($clothing == "shirts") {
+            $lua = file_get_contents("../storage/lua/3dshirt.lua");
+        }
 
         $serverinfo = $gameserver->get_closest_server();
         $url = $gameserver->get_server_url($serverinfo);
@@ -142,6 +149,7 @@ class thumbnails {
         $thing = $gameserver->execute_job($jobInfo, $ScriptInfo);
 
         $Close->CloseJob($jobid);
+
 
         return $thing;
     }

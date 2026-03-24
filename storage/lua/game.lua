@@ -329,7 +329,6 @@ end
 
 while wait(30) do
 
-	print(HttpService:JSONEncode(logs))
 	sendLogs(false)
 
 	local PlayerCount = game:GetService('Players').NumPlayers

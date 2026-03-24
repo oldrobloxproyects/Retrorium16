@@ -91,7 +91,7 @@ $pagebuilder->buildheader();
             if(isset($offensivechat)){ ?> 
 
             <div style="width: auto; border: black thin solid; text-align: left;">
-                <p><span style="font-weight: bold">Reason:</span> Offensive Language</p>
+                <p><span style="font-weight: bold">Reason:</span> <?=$baninfo->offensivereasn?></p>
                 <p style="text-align: left;">
                     <span style="font-weight: bold">Offensive Item:</span> 
                     <br><br>

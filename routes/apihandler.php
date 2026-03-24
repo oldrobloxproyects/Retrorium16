@@ -620,7 +620,15 @@ $router->get("/asset-thumbnail-3d/", function(){
                 die($renderinfo->json);
             }
 
-            [$success, $soapresult] = $thumbnail->render_3d_item($assetId);
+            if($assetinfo->prodcategory == 11){
+                [$success, $soapresult] = $thumbnail->render_3d_item($assetId, "shirts");
+            } elseif($assetinfo->prodcategory == 12){
+                [$success, $soapresult] = $thumbnail->render_3d_item($assetId, "pants");
+            } else {
+                [$success, $soapresult] = $thumbnail->render_3d_item($assetId);
+            }
+
+            
 
             if(isset($soapresult[0])){
                 $json = $soapresult[0]->getValue();
@@ -1248,7 +1256,8 @@ $router->post('/api/v1/shirt-creator', function(){
                 "updated"=>time(),
                 "publicdomain"=>1,
                 "featured"=>0,
-                "owner"=>$currentuser->id
+                "owner"=>$currentuser->id,
+                "moderation_status"=>"Approved"
             );
 
             $insertid = $db->table("assets")->insert($insert2);

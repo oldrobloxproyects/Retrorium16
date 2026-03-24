@@ -28,6 +28,7 @@ $recommendationQuery = $db->table("assets")->where("publicdomain", 1)->where("fe
 $sameCategoryItems = (clone $recommendationQuery)->where("prodcategory", $asset->prodcategory)->orderBy($db->Raw("RAND()"))->limit(10)->get();
 
 $recommendations = [];
+
 // TODO: recommend also stuff the user has mostly bought and is related with it.
 if(count($sameCategoryItems) >= 10){
     $recommendations = $sameCategoryItems;
@@ -209,7 +210,7 @@ if($currentuser !== null){
                 
                         <div id="assetContainer">
                             <div id="Thumbnail">
-                                <div id="AssetThumbnail" class="thumbnail-holder"  <? if($asset->prodcategory == 8) { echo "data-3d-thumbs-enabled"; } ?> data-url="/thumbnail/asset?assetId=<?=$asset->id?>&amp;thumbnailFormatId=254&amp;width=320&amp;height=320" style="width:320px; height:320px;">
+                                <div id="AssetThumbnail" class="thumbnail-holder"  <? if($asset->prodcategory == 8 || $asset->prodcategory == 10 || $asset->prodcategory == 11 || $asset->prodcategory == 12 || $asset->prodcategory == 19) { echo "data-3d-thumbs-enabled"; } ?> data-url="/thumbnail/asset?assetId=<?=$asset->id?>&amp;thumbnailFormatId=254&amp;width=320&amp;height=320" style="width:320px; height:320px;">
                                     <span class="thumbnail-span" data-3d-url="/asset-thumbnail-3d/json?assetId=<?=$asset->id?>"  data-js-files='https://js.rbxcdn.com/2cdabe2b5b7eb87399a8e9f18dd7ea05.js' ><img  class='' src='<?=$thumb?>' /></span>
                                     <span class="enable-three-dee btn-control btn-control-small"></span>
                                 </div>
