@@ -47,9 +47,12 @@ if(isset($newblurb)){
 <div id="BodyWrapper">
   <div id="RepositionBody">
     <div id="Body" style='width:970px;'>
+      <div class="status-error roblox-message-error" id="error-message" style="display: none;">An error occured. Please try again.</div>
+      <div class="status-confirm roblox-message-confirm" id="confirm-message" style="display: none;">Account Deactivated.</div>
       <div id="AccountPageContainer" data-missingparentemail="false" data-userabove13="True" data-currentdateyear="2025" data-currentdatemonth="8" data-currentdateday="2">
         <div id="AccountPageLeft" class="divider-right">
           <h1>My Account</h1>
+
           <form action="/my/account/update" id="UpdateAccountForm" method="post">
             <div class="tab-container">
               <div class="tab active" data-id="settings_tab">Settings</div>
@@ -300,6 +303,10 @@ if(isset($newblurb)){
                   </select>
                   <span class="field-validation-valid" data-valmsg-for="CountryId" data-valmsg-replace="true"></span>
                 </div>
+                <div id="Danger" style="clear: both;">
+                    <button onclick="showDisableConfirmation()" type="button" class="btn-neutral btn-small" title="Reactivate" >Deactivate Account</button>
+                    <br><br>
+                </div>
                 <div style="clear: both;">
                   <a class="btn-medium btn-neutral updateSettingsBtn btn-update btn-neutral btn-medium" id="UpdateSettingsBtn" onclick="__doPostBack('', '')">Update</a>
                 </div>
@@ -536,8 +543,57 @@ if(isset($newblurb)){
         }
     });
 </script>
+<div id="ProcessingView" style="display:none">
+                            <div class="ProcessingModalBody">
+                                <p class="processing-indicator"><img src='https://images.rbxcdn.com/ec4e85b0c4396cf753a06fade0a8d8af.gif' alt="Searching..." /></p>
+                            </div>
+                        </div>
       <div style="clear:both"></div>
     </div>
   </div>
 </div>
+<script>
+    function showDisableConfirmation(){
+        Roblox.GenericConfirmation.open({
+            titleText: "Deactivate Account",
+            bodyContent: "Are you sure you would like to deactivate your account?",
+            acceptText: "deactivate",
+            imageUrl: "/images/cbb24e0c0f1fb97381a065bd1e056fcb.png",
+            onAccept: deactivate,
+            declineText: "Cancel",
+            footerText: "You will always be able to activate your account again in the future.",
+            dismissable: true
+        });
+    }
+
+    function deactivate() {
+        try {
+            document.getElementById("error-message").style.display = "none";
+
+            var settings = {
+              overlayClose: false,
+              opacity: 50,
+              overlayCss: { backgroundColor: "#000" },
+              escClose: false
+            };
+
+            $("#ProcessingView").modal(settings);
+            fetch('/api/v1/disable-account', {
+                method: "POST"
+            })
+            .then(response => {
+                if(response.ok){
+                    document.getElementById("confirm-message").style.display = "block";
+                    console.log(response);
+                    window.location.href = "/home";
+                } else {
+                    $.modal.close();
+                    document.getElementById("error-message").style.display = "block";
+                }
+            })
+        } catch (error){
+            console.log(error);
+        }
+    }
+</script>
 <? $pagebuilder->build_footer(); ?>

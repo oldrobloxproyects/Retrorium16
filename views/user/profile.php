@@ -34,9 +34,7 @@ if($userinfo == null){
     die();
 }
 
-$is_deleted = $db->table("moderation")->where("userid", $userinfo->id)->where("type", "deleted")->where("canignore", 0)->first();
-
-if($is_deleted !== null){
+if($userinfo->deactivated == true){
     $router->return_status(404);
     die();
 }
@@ -121,7 +119,7 @@ $pagebuilder->buildheader();
 ?>
 <div class="content  ">
 
-                                        <div id="Leaderboard-Abp" class="abp leaderboard-abp">
+    <div id="Leaderboard-Abp" class="abp leaderboard-abp">
                     
 
     <iframe allowtransparency="true"

@@ -1155,6 +1155,17 @@ $router->post('/catalog/impression', function(){ // TODO: Implement catalog impr
     die();
 });
 
+$router->post('/api/v2/shirt-creator', function(){
+
+    if(isset($_POST["title"]) && isset($_FILES["file"])){
+        return ["status"=>"okay", "message"=>"phak you bradar"];
+    } else {
+        http_response_code(400);
+        return ["status"=>400, "message"=>"bradar I didn't get file or title bradar phak you"];
+    }
+
+});
+
 $router->post('/api/v1/shirt-creator', function(){
 
     $router = new Routing();
@@ -1374,7 +1385,8 @@ $router->post('/api/v1/pants-creator', function(){
                 "updated"=>time(),
                 "publicdomain"=>1,
                 "featured"=>0,
-                "owner"=>$currentuser->id
+                "owner"=>$currentuser->id,
+                "moderation_status"=>"Approved"
             );
 
             $insertid = $db->table("assets")->insert($insert2);
@@ -1820,7 +1832,7 @@ $router->post('/moderation/filtertext/', function(){
 
         $chatId = $db->table("chatlogs")->insert($insert);
 
-        $discord->send_webhook($_ENV["CHATLOG_WEBHOOK"], "Chat Log", "(Chat ID: $chatId) -\n" . $staterinfo->username . ": `" . $textfiltered . "`\n" . $staterinfo->username . " (Unfiltered):` " . $text . "`");
+        $discord->send_webhook($_ENV["CHATLOG_WEBHOOK"], "Chat Log", "$chatId\n" . $staterinfo->username . ": `" . $textfiltered . "`\n" . $staterinfo->username . " (Unfiltered):` " . $text . "`");
 
         if($isSus){
             $discord->send_webhook($_ENV["CHATLOG_WEBHOOK"], "Chat Log Alert", "<@&1400166306128461904>");
@@ -2669,6 +2681,65 @@ $router->post('/api/friends/removefriend', function(){
         die();
     }
 });
+
+$router->post('/api/v1/enable-account', function(){
+
+    global $currentuser;
+    global $db;
+
+    if($currentuser){
+
+        $auth = new authentication();
+        $discord = new discord();
+        $discord->set_webhook_url($_ENV["SIGNUP_WEBHOOK"]);
+
+        if(!$auth->is_banned($currentuser->id)){
+
+            $db->table("users")->where("id", $currentuser->id)->update(["deactivated"=>0]);
+            $discord->internal_log("$currentuser->username re-enabling their account.", "Account Re-enablement.");
+            return ["status"=>400, "message"=>"Your account has been reactivated."];
+
+        } else {
+            http_response_code(403);
+            return ["status"=>403, "message"=>"You may not enable your account while banned."];
+        }
+
+    } else {
+        http_response_code(401);
+        return ["status"=>401, "message"=>"Please sign in to enable your account."];
+    }
+
+});
+
+$router->post('/api/v1/disable-account', function(){
+
+    global $currentuser;
+    global $db;
+
+    if($currentuser){
+
+        $auth = new authentication();
+        $discord = new discord();
+        $discord->set_webhook_url($_ENV["SIGNUP_WEBHOOK"]);
+
+        if(!$auth->is_banned($currentuser->id)){
+
+            $db->table("users")->where("id", $currentuser->id)->update(["deactivated"=>1]);
+            $discord->internal_log("$currentuser->username disabling their account.", "Account disablement.");
+            return ["status"=>400, "message"=>"Your account has been disabled."];
+
+        } else {
+            http_response_code(403);
+            return ["status"=>403, "message"=>"You may not disable your account while banned."];
+        }
+
+    } else {
+        http_response_code(401);
+        return ["status"=>401, "message"=>"Please sign in to disable your account."];
+    }
+
+});
+
 
 $router->post('/api/friends/declinefriendrequest', function(){
 

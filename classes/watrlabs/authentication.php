@@ -192,7 +192,8 @@ class authentication {
         $sessionexists = $db->table("sessions")->where("session", $session)->first();
 
         if($sessionexists !== null){
-            // this is really fucking rare
+            // this is really rare
+            ob_clean();
             die("You should go to the lottery.");
         }
         
@@ -665,6 +666,24 @@ class authentication {
         return $userinfo;
     }
 
+    private function handleDisabled(){
+
+        $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+        $allowedurls = [
+            "/Membership/NotApproved.aspx",
+            "/CSS/Base/CSS/FetchCSS",
+            "/logout",
+            "/api/v1/fingerprints/submit-fingerprint",
+            "/api/v1/enable-account"
+        ];
+
+        if(!in_array($uri, $allowedurls)){
+            header("Location: /Membership/NotApproved.aspx?deactivated=true"); // deactivated=true does nothing but looks cool ig
+        }
+
+    }
+
     private function auth_checks($userinfo, $session = null) {
         // this is just dedicated to checking if someone's banned and whatnot
 
@@ -674,13 +693,19 @@ class authentication {
 
         $this->log_action($userinfo);
 
+        $this->daily_stipend($userinfo);
+
         $isbanned = $this->is_banned($userinfo->id);
 
         if($isbanned !== false){
             $this->handle_ban($isbanned);
+            return;
         }
 
-        $this->daily_stipend($userinfo);
+        if($userinfo->deactivated == true){
+            $this->handleDisabled();
+            return;
+        }
 
     }
 
@@ -817,7 +842,8 @@ class authentication {
         $allowedurls = [
             "/Membership/NotApproved.aspx",
             "/CSS/Base/CSS/FetchCSS",
-            "/logout"
+            "/logout",
+            "/api/v1/fingerprints/submit-fingerprint"
         ];
 
         if(!in_array($uri, $allowedurls)){

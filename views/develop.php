@@ -66,7 +66,9 @@ function is_tab_selected($tab) {
 $developFiles = [
   9 => "../views/components/develop/places.php",
   11 => "../views/components/develop/shirts.php",
-  12 => "../views/components/develop/pants.php"
+  12 => "../views/components/develop/pants.php",
+  "ads" => "../views/components/develop/ads.php",
+  10 => "../views/components/develop/models.php" 
 ];
 
 
