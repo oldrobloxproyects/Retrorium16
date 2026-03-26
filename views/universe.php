@@ -4,7 +4,10 @@ use watrlabs\router\Routing;
 use watrlabs\authentication;
 use watrbx\thumbnails;
 use watrbx\gameserver;
+use watrbx\sitefunctions;
 use Cocur\Slugify\Slugify;
+
+$func = new sitefunctions();
 $slugify = new Slugify();
 $gameserver = new gameserver();
 $thumbs = new thumbnails();
@@ -12,7 +15,7 @@ $router = new Routing();
 $auth = new authentication();
 $pagebuilder = new pagebuilder();
 
-
+$gamesenabled = $func->get_setting("GAMES_ENABLED");
 
 $ismobile = false;
 
@@ -303,7 +306,7 @@ $pagebuilder->buildheader();
 
 
             <div class="item active">
-<span ><img  class='CarouselThumb' src='<?=$url?>' /></span>                    <div class="carousel-caption">
+<span ><img  class='CarouselThumb' src='<?=$url?>' width="576" height="324" /></span>                    <div class="carousel-caption">
                     </div>
 
 
@@ -352,15 +355,15 @@ $pagebuilder->buildheader();
             <h4 class="game-creator"><span>By</span> <a class="rbx-link" href="/users/<?=$creator->id?>/profile"><?=$creator->username?></a></h4>
             <div class="game-play-buttons" data-autoplay="false">
 
-
-
-            
-                
             <?php
-                if($ismobile){
-                    echo '<a class="rbx-btn-primary-lg" onclick="location.href=\'/games/start?placeid='.$gameinfo->assetid.'\'">Play</a>';
+                if($gamesenabled == "true"){
+                    if($ismobile){
+                        echo '<a class="rbx-btn-primary-lg" onclick="location.href=\'/games/start?placeid='.$gameinfo->assetid.'\'">Play</a>';
+                    } else {
+                        echo '<div id="MultiplayerVisitButton" class="VisitButton VisitButtonPlayPH" placeid="'.$gameinfo->assetid.'" data-action="play" data-is-membership-level-ok="true"><a class="rbx-btn-primary-lg">Play</a> </div>';        
+                    }
                 } else {
-                    echo '<div id="MultiplayerVisitButton" class="VisitButton VisitButtonPlayPH" placeid="'.$gameinfo->assetid.'" data-action="play" data-is-membership-level-ok="true"><a class="rbx-btn-primary-lg">Play</a> </div>';        
+                    echo '<div class="section-content-off" style="padding: 15px;">Games are currently disabled. Please check back later.</div>';
                 }
             ?>
            

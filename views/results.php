@@ -26,16 +26,21 @@ $usenewsearch = fastflags::get("UseNewSearch");
 
 // featured games
 if($sort === 3){
-    $featuredgames = $db->table("featuredgames")->get(); // hardcoded be like
-    shuffle($featuredgames);
+    $featuredgames = $db->table("featuredgames")->orderBy("id", "asc")->get();
     $universeids = [];
     foreach ($featuredgames as $featured){
         $universeids[] = $featured->universeid;
     }
     $allgames = $db->table("universes")->where("public", 1)->whereIn("id", $universeids)->offset($startrows)->limit($maxrows)->get();
-    shuffle($allgames); // how is this a built in php function
+
+    // Sort $allgames by the position of their id in $universeids
+    $order = array_flip($universeids);
+    usort($allgames, function($a, $b) use ($order) {
+        return ($order[$a->id] ?? PHP_INT_MAX) <=> ($order[$b->id] ?? PHP_INT_MAX);
+    });
+
     foreach ($allgames as $game) {
-      $pagebuilder->build_component("game", ["game" => $game, "thumbs"=>$thumbs, "slugify"=>$slugify, "auth"=>$auth, "gameserver"=>$gameserver]);
+        $pagebuilder->build_component("game", ["game" => $game, "thumbs"=>$thumbs, "slugify"=>$slugify, "auth"=>$auth, "gameserver"=>$gameserver]);
     }
     die();
 }

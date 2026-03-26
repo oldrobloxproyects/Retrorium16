@@ -104,7 +104,6 @@ $router->post('/Game/Log.ashx', function(){
                     "cough",
                     "PrimaryPartPart",
                     "BreakTail",
-                    "Tower",
                     "WTF",
                     "PissStorage",
                     "PissOrbDeluxe",

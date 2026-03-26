@@ -33,7 +33,7 @@
             imageUrl: "/images/cbb24e0c0f1fb97381a065bd1e056fcb.png",
             onAccept: reactivate,
             declineText: "Cancel",
-            footerText: "You will always be able to deactivate your account again.",
+            footerText: "You will always be able to deactivate your account again in the future.",
             dismissable: true
         });
     }

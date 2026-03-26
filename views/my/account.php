@@ -304,7 +304,7 @@ if(isset($newblurb)){
                   <span class="field-validation-valid" data-valmsg-for="CountryId" data-valmsg-replace="true"></span>
                 </div>
                 <div id="Danger" style="clear: both;">
-                    <button onclick="showDisableConfirmation()" type="button" class="btn-neutral btn-small" title="Reactivate" >Deactivate Account</button>
+                    <button onclick="showDisableConfirmation()" type="button" class="btn-small btn-negative" title="Reactivate" >Deactivate Account</button>
                     <br><br>
                 </div>
                 <div style="clear: both;">
@@ -423,7 +423,7 @@ if(isset($newblurb)){
                         
                       </select>
                       <br>
-                      <small>(only takes effect when launching a server)</small>
+                      <div class="hint-text">(only takes effect when launching a server)</div>
                       <span class="field-validation-valid" data-valmsg-for="ChatVisibilityPrivacy" data-valmsg-replace="true"></span>
                     </span>
                   </div>
@@ -557,7 +557,7 @@ if(isset($newblurb)){
         Roblox.GenericConfirmation.open({
             titleText: "Deactivate Account",
             bodyContent: "Are you sure you would like to deactivate your account?",
-            acceptText: "deactivate",
+            acceptText: "Deactivate",
             imageUrl: "/images/cbb24e0c0f1fb97381a065bd1e056fcb.png",
             onAccept: deactivate,
             declineText: "Cancel",

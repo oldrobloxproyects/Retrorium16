@@ -67,7 +67,7 @@ $router->get('/api/v1/status', function(){
     
     $playercount = $db->table("activeplayers")->count();
     $canregister = (bool)$func->get_setting("CAN_REGISTER");
-    $gamesenabled = (bool)$func->get_setting("GAMES_ENABLED");
+    $gamesenabled = $func->get_setting("GAMES_ENABLED");
     ob_clean();
 
     $response = [
@@ -393,6 +393,7 @@ $router->post('/my/account/sendverifyemail', function(){
                     die(json_encode($return));
                 }
 
+                /*
                 if (preg_match('/[b-df-hj-np-tv-z]{6,}/i', $email)){
                     $discord->internal_log("$currentuser->username is attempting to verify with email $email but is likely spam (regex)", "Email Verification Attempt");
                     http_response_code(403);
@@ -403,6 +404,7 @@ $router->post('/my/account/sendverifyemail', function(){
 
                     die(json_encode($return));
                 }
+                */
 
                 $isEmailInUse = $db->table("users")->where("email", $email)->where('id', '!=', $currentuser->id)->first();
 
