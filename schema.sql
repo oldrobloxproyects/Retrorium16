@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Feb 27, 2026 at 01:30 AM
+-- Generation Time: Mar 27, 2026 at 07:13 AM
 -- Server version: 8.0.24
 -- PHP Version: 8.5.2
 
@@ -366,6 +366,19 @@ CREATE TABLE `feed` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `fingerprints`
+--
+
+CREATE TABLE `fingerprints` (
+  `id` int NOT NULL,
+  `visitorid` varchar(255) NOT NULL,
+  `confidence` varchar(255) NOT NULL,
+  `date` bigint NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `forum`
 --
 
@@ -651,6 +664,7 @@ CREATE TABLE `moderation` (
   `moderator` int NOT NULL,
   `moderatornote` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `offensiveitem` int DEFAULT NULL,
+  `offensivereasn` varchar(255) COLLATE utf8mb4_bin NOT NULL DEFAULT 'Offensive Content',
   `days` int DEFAULT NULL,
   `internalnote` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `canignore` int NOT NULL DEFAULT '0'
@@ -772,6 +786,7 @@ CREATE TABLE `sessions` (
   `author` int DEFAULT NULL,
   `ip` varchar(255) NOT NULL,
   `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
+  `fingerprint` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci DEFAULT NULL,
   `expiration` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 
@@ -858,6 +873,7 @@ CREATE TABLE `users` (
   `email` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci DEFAULT NULL,
   `email_verified` tinyint(1) NOT NULL DEFAULT '0',
   `compromised` tinyint(1) NOT NULL DEFAULT '0',
+  `deactivated` tinyint(1) NOT NULL DEFAULT '0',
   `password` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
   `gender` int DEFAULT NULL,
   `currenttheme` int DEFAULT NULL,
@@ -1056,6 +1072,12 @@ ALTER TABLE `feed`
   ADD PRIMARY KEY (`id`),
   ADD KEY `feed` (`owner`),
   ADD KEY `feedindex` (`id`,`owner`);
+
+--
+-- Indexes for table `fingerprints`
+--
+ALTER TABLE `fingerprints`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `forum-header`
@@ -1443,6 +1465,12 @@ ALTER TABLE `featuredgames`
 -- AUTO_INCREMENT for table `feed`
 --
 ALTER TABLE `feed`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `fingerprints`
+--
+ALTER TABLE `fingerprints`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
