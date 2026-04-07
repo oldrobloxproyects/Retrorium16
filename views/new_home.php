@@ -190,22 +190,33 @@ $pagebuilder->buildheader();
             
 
 <ul class="vlist feeds">
-<?php
-                    global $db;
+        <?php
+                    $allfriends = $friends->get_friends($userinfo->id);
+                    $friendIds = array_column($allfriends, 'id');
+                    $friendIds[] = $currentuser->id;
 
-                    $query = $db
-                        ->table("feed")
-                        ->limit(5)
-                        ->orderBy("date", "DESC");
+                    $feed = null;
 
-                    $feed = $query->get();
+                    if ($friendIds){
+                        $query = $db
+                            ->table("feed")
+                            ->whereIn("owner", $friendIds)
+                            ->limit(5)
+                            ->orderBy("date", "DESC");
 
-                    foreach ($feed as $feedentry) {
-                        echo $pagebuilder->build_component("feed_entry", [
-                            "feedentry" => $feedentry,
-                            "thumbs"=>$thumbs,
-                            "auth"=>$auth
-                        ]);
+                        $feed = $query->get();
+                    }
+
+                    if($feed){
+                        foreach ($feed as $feedentry) {
+                            echo $pagebuilder->build_component("feed_entry", [
+                                "feedentry" => $feedentry,
+                                "thumbs" => $thumbs,
+                                "auth" => $auth
+                            ]);
+                        }
+                    } else {
+                        echo $pagebuilder->build_component('emptyfeed');
                     }
                     ?>
         

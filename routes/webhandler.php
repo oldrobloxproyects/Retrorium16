@@ -390,7 +390,6 @@ $router->get("/develop", function() {
 });
 
 $router->get("/games/moreresultscached", function() {
-    header("Cache-Control: public, max-age=300");
     $page = new pagebuilder;
     $page::get_template("results");
 });
@@ -651,9 +650,9 @@ $router->get("/my/account", function() {
     $page::get_template("my/account");
 });
 
-$router->get('/places/update', function(){
+$router->get('/places/{id}/update', function($id){
     $page = new pagebuilder;
-    $page::get_template("places/update");
+    $page::get_template("places/update", ["placeId"=>$id]);
 });
 
 $router->get('/temp/shirt-uploader', function(){
@@ -691,7 +690,8 @@ $router->get("/my/character.aspx", function() {
         "2",
         "11",
         "12",
-        "19"
+        "19",
+        "32"
     ];
     
 
@@ -720,7 +720,8 @@ $router->post('/my/character.aspx', function() {
         "2",
         "11",
         "12",
-        "19"
+        "19",
+        "32"
     ];
     
 
@@ -781,6 +782,11 @@ $router->post('/my/character.aspx', function() {
 
                 $page::get_template("avatar", ["currentcategory"=>17]);
                 setcookie("lastcategory", 17, time() + 9999999, "/", "." . $_ENV["APP_DOMAIN"]);
+                die();
+            case "viewpackages":
+
+                $page::get_template("avatar", ["currentcategory"=>32]);
+                setcookie("lastcategory", 32, time() + 9999999, "/", "." . $_ENV["APP_DOMAIN"]);
                 die();
             case "viewfaces":
                 $page::get_template("avatar", ["currentcategory"=>18]);

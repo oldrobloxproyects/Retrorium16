@@ -5,16 +5,19 @@
 
     if($currentuser !== null){
         if($currentuser->is_admin !== 1){
-            die($router->return_status(403));
+            $router->return_status(403);
+            die();
         }
     } else {
-        die($router->return_status(403));
+        $router->return_status(403);
+        die();
     }
 
     if(isset($_GET["assetid"])){
         $assetid = (int)$_GET["assetid"];
     } else {
-        die($router->return_status(405));
+        $router->return_status(405);
+        die();
     }
 
     global $db;
@@ -22,7 +25,8 @@
     $assetinfo = $db->table("assets")->where("id", $assetid)->first();
 
     if($assetinfo == null){
-        die($router->return_status(404));
+        $router->return_status(404);
+        die();
     }
 
     

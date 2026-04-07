@@ -22,6 +22,7 @@ class thumbnails {
         "19" => "gear.lua",
         "24" => "decal.lua",
         "21" => "decal.lua",
+        "32" => "Package.lua",
         "full" => "user.lua",
         "headshot" => "user_headshot.lua"
     ];
@@ -119,6 +120,8 @@ class thumbnails {
             $lua = file_get_contents("../storage/lua/3dpants.lua");
         } elseif($clothing == "shirts") {
             $lua = file_get_contents("../storage/lua/3dshirt.lua");
+        } elseif($clothing == "package"){
+            $lua = file_get_contents("../storage/lua/Package3D.lua");
         }
 
         $serverinfo = $gameserver->get_closest_server();

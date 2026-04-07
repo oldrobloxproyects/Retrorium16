@@ -29,45 +29,7 @@ $sameCategoryItems = (clone $recommendationQuery)->where("prodcategory", $asset-
 
 $recommendations = [];
 
-// TODO: recommend also stuff the user has mostly bought and is related with it.
-if(count($sameCategoryItems) >= 10){
-    $recommendations = $sameCategoryItems;
-} else {
-    $recommendations = $sameCategoryItems;
-    $needed = 10 - count($recommendations);
-    
-    $titleWords = array_filter(explode(' ', strtolower($asset->name)), function($word){
-        return strlen($word) > 3 && !in_array($word, ['roblox', 'free', 'item', 'the', 'and', 'for']);
-    });
-    
-    if(count($titleWords) > 0 && $needed > 0){
-        $titleQuery = (clone $recommendationQuery)->whereNotIn("id", array_column($recommendations, 'id'));
-        
-        foreach($titleWords as $word){
-            $titleQuery->orWhere("name", "LIKE", "%{$word}%");
-        }
-        
-        $titleMatches = $titleQuery->orderBy($db->Raw("RAND()"))->limit($needed)->get();
-        
-        $recommendations = array_merge($recommendations, $titleMatches);
-        $needed = 10 - count($recommendations);
-    }
-    
-    if($needed > 0){
-        $creatorItems = (clone $recommendationQuery)->where("owner", $asset->owner)->whereNotIn("id", array_column($recommendations, 'id'))->orderBy($db->Raw("RAND()"))->limit($needed)->get();
-        
-        $recommendations = array_merge($recommendations, $creatorItems);
-        $needed = 10 - count($recommendations);
-    }
-    
-    if($needed > 0){
-        $relatedCategories = [2, 8, 11, 12, 17, 18, 19, 32];
-        
-        $fillerItems = (clone $recommendationQuery)->whereIn("prodcategory", $relatedCategories)->whereNotIn("id", array_column($recommendations, 'id'))->orderBy($db->Raw("RAND()"))->limit($needed)->get();
-        
-        $recommendations = array_merge($recommendations, $fillerItems);
-    }
-}
+$recommendations = $db->table("assets")->whereNot("id", $asset->id)->whereIn("prodcategory", [2, 8, 11, 12, 17, 18, 19, 32])->orderBy($db->raw("RAND()"))->limit(10)->get();
 
 // REAL experience
 $recommendations = array_slice($recommendations, 0, 10);
@@ -210,7 +172,7 @@ if($currentuser !== null){
                 
                         <div id="assetContainer">
                             <div id="Thumbnail">
-                                <div id="AssetThumbnail" class="thumbnail-holder"  <? if($asset->prodcategory == 8 || $asset->prodcategory == 10 || $asset->prodcategory == 11 || $asset->prodcategory == 12 || $asset->prodcategory == 19) { echo "data-3d-thumbs-enabled"; } ?> data-url="/thumbnail/asset?assetId=<?=$asset->id?>&amp;thumbnailFormatId=254&amp;width=320&amp;height=320" style="width:320px; height:320px;">
+                                <div id="AssetThumbnail" class="thumbnail-holder"  <? if($asset->prodcategory == 8 || $asset->prodcategory == 10 || $asset->prodcategory == 11 || $asset->prodcategory == 12 || $asset->prodcategory == 19 || $asset->prodcategory == 32) { echo "data-3d-thumbs-enabled"; } ?> data-url="/thumbnail/asset?assetId=<?=$asset->id?>&amp;thumbnailFormatId=254&amp;width=320&amp;height=320" style="width:320px; height:320px;">
                                     <span class="thumbnail-span" data-3d-url="/asset-thumbnail-3d/json?assetId=<?=$asset->id?>"  data-js-files='https://js.rbxcdn.com/2cdabe2b5b7eb87399a8e9f18dd7ea05.js' ><img  class='' src='<?=$thumb?>' /></span>
                                     <span class="enable-three-dee btn-control btn-control-small"></span>
                                 </div>
@@ -500,7 +462,7 @@ if($currentuser !== null){
                         <div class="PostContainer">
                             <div class="Post">
                                 <div class="Audit">
-                                    <span class="ByLine footnote"><div class="UserOwnsAsset" title="User has this item" alt="User has this item" style="display:none;"></div>Posted %CommentCreated ago by <a href="/user.aspx?id=%CommentAuthorID">%CommentAuthor</a></span>
+                                    <span class="ByLine footnote"><div class="UserOwnsAsset" title="User has this item" alt="User has this item" style="display:none;"></div>Posted %CommentCreated ago by <a href="/users/%CommentAuthorID/profile">%CommentAuthor</a></span>
                                     <div class="ReportAbuse">
                                         <span class="AbuseButton">
                                             <a href="/abusereport/comment?id=%CommentID&amp;redirectUrl=%PageURL">Report Abuse</a>

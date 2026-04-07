@@ -123,6 +123,35 @@ $router->post('/api/v1/change-password', function(){
     }
 });
 
+$router->get('/api/v1/get-stats', function(){
+
+    global $db;
+
+    $usercount = $db->table('users')->count();
+    $assetcount = $db->table("assets")->count();
+    $thumbnailcount = $db->table("thumbnails")->count();
+    $friendshipcount = $db->table("friends")->where("status", "accepted")->count();
+    $commentcount = $db->table("comments")->count();
+    $renderjobcount = $db->table("jobs")->where("type", "2")->count();
+    $unapprovedAssets = $db->table("assets")->where("moderation_status", "Pending")->count();
+
+    $deletedcount = $db->table("moderation")->where("type", "deleted")->count();
+
+    $usercount = $usercount - $deletedcount;
+
+    return [
+        "userCount"=>number_format($usercount),
+        "assetCount"=>number_format($assetcount),
+        "thumbnailCount"=>number_format($thumbnailcount),
+        "friendCount"=>number_format($friendshipcount),
+        "commentsCount"=>number_format($commentcount),
+        "pendingRenderCount"=>number_format($renderjobcount),
+        "unnapprovedAssets"=>number_format($unapprovedAssets)
+    ];
+
+
+});
+
 $router->post('/api/v1/userinfo', function(){
     $func = new sitefunctions();
     $auth = new authentication();
@@ -626,6 +655,8 @@ $router->get("/asset-thumbnail-3d/", function(){
                 [$success, $soapresult] = $thumbnail->render_3d_item($assetId, "shirts");
             } elseif($assetinfo->prodcategory == 12){
                 [$success, $soapresult] = $thumbnail->render_3d_item($assetId, "pants");
+            } elseif($assetinfo->prodcategory == 32){
+                [$success, $soapresult] = $thumbnail->render_3d_item($assetId, "package");
             } else {
                 [$success, $soapresult] = $thumbnail->render_3d_item($assetId);
             }
@@ -1860,6 +1891,8 @@ $router->get('/Game/ChatFilter.ashx', function(){
 
 $router->post('/home/updatestatus', function(){
     $auth = new authentication();
+    $discord = new discord();
+
     if(isset($_POST["status"]) && $auth->hasaccount()){
         global $db;
         global $currentuser;
@@ -1892,6 +1925,8 @@ $router->post('/home/updatestatus', function(){
             "owner"=>$userinfo->id,
             "date"=>time()
         ];
+
+        $discord->send_webhook($_ENV["FEED_WEBHOOK"], "Feed/Status Update", $currentuser->username . ": " . $status);
 
         $db->table("users")->where("id", $userinfo->id)->update($statusupdate);
         $db->table("feed")->insert($newfeed);
@@ -2176,7 +2211,7 @@ $router->get('/ide/toolbox/items', function(){
             global $db;
             $auth = new authentication;
             $thumbs = new thumbnails;
-            $query = $db->table("assets")->where("prodcategory", 10)->where("publicdomain", 1);
+            $query = $db->table("assets")->where("prodcategory", 10);
 
             if(isset($_GET["keyword"])){
                 $keyword = $_GET["keyword"];
@@ -3708,8 +3743,13 @@ $router->get('/Game/PlaceLauncher.ashx', function() {
 
     // cleaned this up a lot (again)
 
+    header("Access-Control-Allow-Origin: https://wasm.watrbx.wtf");
+    header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+    header("Access-Control-Allow-Headers: Content-Type");
+
     $func = new sitefunctions();
     $gameserver = new gameserver();
+    $auth = new authentication();
 
     global $currentuser, $db;
     $Context = 1;
@@ -3719,7 +3759,7 @@ $router->get('/Game/PlaceLauncher.ashx', function() {
         "status"             => 12,
         "joinScriptUrl"      => null,
         "authenticationUrl"  => "https://www.watrbx.wtf/Login/Negotiate.ashx",
-        "authenticationTicket"=> null,
+        "authenticationTicket"=> "diddy",
         "message"            => "hi."
     ];
 
@@ -3728,6 +3768,20 @@ $router->get('/Game/PlaceLauncher.ashx', function() {
         header("Content-type: application/json");
         die(json_encode($data));
     };
+
+    if(isset($_GET["token"])){
+        $token = $_GET["token"];
+        
+        $sessionInfo = $db->table("sessions")->where("session", $token)->first();
+
+        if($sessionInfo){
+            $currentuser = $auth->getuserbyid($sessionInfo->author);
+
+            $expiration = time() + 2629743;
+            setcookie(".ROBLOSECURITY", $token, $expiration, '/', '.' . $_ENV["APP_DOMAIN"]);
+        }
+
+    }
 
     // must be logged in
     if (!$currentuser) {
@@ -3760,8 +3814,6 @@ $router->get('/Game/PlaceLauncher.ashx', function() {
     if($currentuser->email_verified == 0){
         $sendResponse($placelauncher, 403);
     }
-
-    $placelauncher["authenticationTicket"] = $_COOKIE["_ROBLOSECURITY"] ?? null;
 
     // check placeid
     if (!isset($_GET["placeId"])) {
@@ -3824,18 +3876,25 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
 
     // cleaned this up a lot (again)
 
+    header("Access-Control-Allow-Origin: https://wasm.watrbx.wtf");
+    header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+    header("Access-Control-Allow-Headers: Content-Type");
+
     $func = new sitefunctions();
     $gameserver = new gameserver();
+    $auth = new authentication();
 
     global $currentuser, $db;
     $Context = 1;
+
+    $token = null;
 
     $placelauncher = [
         "jobid"              => null,
         "status"             => 12,
         "joinScriptUrl"      => null,
         "authenticationUrl"  => "https://www.watrbx.wtf/Login/Negotiate.ashx",
-        "authenticationTicket"=> null,
+        "authenticationTicket"=> "diddy",
         "message"            => "hi."
     ];
 
@@ -3844,6 +3903,38 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
         header("Content-type: application/json");
         die(json_encode($data));
     };
+
+    if(isset($_COOKIE["_ROBLOSECURITY"])){
+        $token = $_COOKIE["_ROBLOSECURITY"];
+        
+        $sessionInfo = $db->table("sessions")->where("session", $token)->first();
+
+        if($sessionInfo){
+            $placelauncher["authenticationTicket"] = $token;
+        }
+    }
+
+    if(isset($_GET["token"])){
+        $token = $_GET["token"];
+        
+        $sessionInfo = $db->table("sessions")->where("session", $token)->first();
+
+        if($sessionInfo){
+            $placelauncher["authenticationTicket"] = $token;
+            $currentuser = $auth->getuserbyid($sessionInfo->author);
+
+            $expiration = time() + 2629743;
+            setcookie(".ROBLOSECURITY", $token, $expiration, '/', '.' . $_ENV["APP_DOMAIN"]);
+            
+        }
+
+    }
+
+    $wasm = false;
+
+    if(isset($_GET["wasm"])){
+        $wasm = true;
+    }
 
     // must be logged in
     if (!$currentuser) {
@@ -3863,10 +3954,15 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
         }
     }
 
-    $buildJoinResponse = function($db, $jobinfo, $serverinfo, $placeId, $placelauncher) use ($sendResponse) {
+    $buildJoinResponse = function($db, $jobinfo, $serverinfo, $placeId, $placelauncher, $wasm = false, $token = null) use ($sendResponse) {
         $joincode = genJoinCode($serverinfo->ip, $jobinfo->port, $jobinfo->jobid, $placeId);
         $placelauncher["jobid"] = $jobinfo->jobid;
-        $placelauncher["joinScriptUrl"] = "http://www.watrbx.wtf/Game/Join.ashx?joincode={$joincode}";
+        $placelauncher["joinScriptUrl"] = "https://www.watrbx.wtf/Game/Join.ashx?joincode={$joincode}";
+        
+        if($wasm){
+            $placelauncher["joinScriptUrl"] .= "&wasm=true&token=$token";
+        }
+
         $placelauncher["status"] = 2;
         $sendResponse($placelauncher);
 
@@ -3876,8 +3972,6 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
     if($currentuser->email_verified == 0){
         $sendResponse($placelauncher, 403);
     }
-
-    $placelauncher["authenticationTicket"] = $_COOKIE["_ROBLOSECURITY"] ?? null;
 
     // check placeid
     if (!isset($_GET["placeId"])) {
@@ -3905,7 +3999,7 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
             if ($count < $universeinfo->maxplayers) {
                 $jobinfo = $db->table("jobs")->where("jobid", $game->serverguid)->first();
                 $serverinfo = $db->table("servers")->where("server_id", $jobinfo->server)->first();
-                $buildJoinResponse($db, $jobinfo, $serverinfo, $placeId, $placelauncher);
+                $buildJoinResponse($db, $jobinfo, $serverinfo, $placeId, $placelauncher, $wasm, $token);
             }
         }
     }
@@ -3930,7 +4024,7 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
     if ($gameinstance) {
         $jobinfo = $db->table("jobs")->where("jobid", $jobId)->first();
         $serverinfo = $db->table("servers")->where("server_id", $jobinfo->server)->first();
-        $buildJoinResponse($db, $jobinfo, $serverinfo, $placeId, $placelauncher);
+        $buildJoinResponse($db, $jobinfo, $serverinfo, $placeId, $placelauncher, $wasm, $token);
     }
 
     $sendResponse($placelauncher);
@@ -4009,7 +4103,7 @@ $router->get('/currency/balance', function(){
 $router->get('/games/list-json', function(){
 
     header("Content-type: application/json");
-
+    die();
     die('[{"CreatorID":131,"CreatorName":"Dued1","CreatorUrl":"https://www.roblox.com/users/82471/profile","Plays":216463921,"Price":0,"ProductID":0,"IsOwned":false,"IsVotingEnabled":true,"TotalUpVotes":264204,"TotalDownVotes":17667,"TotalBought":0,"UniverseID":47545,"HasErrorOcurred":false,"GameDetailReferralUrl":"https://web.archive.org/web/20170101144445/https://www.roblox.com/games/192800/Work-at-a-Pizza-Place","Url":"https://cdn.watrbx.wtf/15daa6827d7eee2fcc932c08caa77b00","RetryUrl":null,"Final":true,"Name":"Work at a Pizza Place","PlaceID":192800,"PlayerCount":3313,"ImageId":566142976}]');
 
 });
@@ -4441,7 +4535,7 @@ $router->get('/CharacterFetch.aspx', function(){
             if ($assetinfo === null) {
                 $charapp .= "https://www.watrbx.wtf/asset/?id=". $item->itemid .";";
             } else {
-                if (!($assetinfo->prodcategory == 19 && $placeid == 933)) {
+                if (!($assetinfo->prodcategory == 19 && false)) {
                     $charapp .= "https://www.watrbx.wtf/asset/?id=". $item->itemid .";";
                 }
             }
@@ -4784,10 +4878,36 @@ $router->get('/users/inventory/recommended-json', function(){
 
 $router->get('/Game/Join.ashx', function() {
 
+    header("Access-Control-Allow-Origin: https://wasm.watrbx.wtf");
+    header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+    header("Access-Control-Allow-Headers: Content-Type");
+
     $auth = new authentication();
     $func = new sitefunctions();
     global $db;
     global $currentuser;
+
+    $wasm = false;
+
+    if(isset($_GET["wasm"])){
+        $wasm = true;
+    }
+
+    if(isset($_GET["token"])){
+        $token = $_GET["token"];
+        
+        $sessionInfo = $db->table("sessions")->where("session", $token)->first();
+
+        if($sessionInfo){
+            $placelauncher["authenticationTicket"] = $token;
+            $currentuser = $auth->getuserbyid($sessionInfo->author);
+
+            $expiration = time() + 2629743;
+            setcookie(".ROBLOSECURITY", $token, $expiration, '/', '.' . $_ENV["APP_DOMAIN"]);
+            
+        }
+
+    }
 
     if(isset($_GET["universeId"])){
         $universeId = (int)$_GET["universeId"];
@@ -4857,7 +4977,7 @@ $router->get('/Game/Join.ashx', function() {
 
     }
     
-    if(isset($_GET["joincode"]) && $auth->hasaccount()){
+    if(isset($_GET["joincode"]) && $currentuser){
 
         $code = $_GET["joincode"];
         $joincode = $db->table("join_codes")->where("code", $code)->first();

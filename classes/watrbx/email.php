@@ -12,8 +12,9 @@ class email {
 
     function __construct() {
         $this->from = $_ENV["MAIL_USER"];
-        $this->mail = new PHPMailer($_ENV["APP_DEBUG"]); // should probably put this on the debug switch                
-        $this->mail->Host       = 'mail.watrbx.wtf';                     
+        $this->mail = new PHPMailer($_ENV["APP_DEBUG"]); // should probably put this on the debug switch         
+        $this->mail->isSMTP();       
+        $this->mail->Host       = 'smtp.zoho.com';                     
         $this->mail->SMTPAuth   = true;                                   
         $this->mail->Username   = $_ENV["MAIL_USER"];                     
         $this->mail->Password   = $_ENV["MAIL_PASS"];                               

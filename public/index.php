@@ -111,7 +111,9 @@ try {
         $dontlogthese = [
             "/api/v1/login",
             "/my/account/sendverifyemail",
-            "/api/v1/verify-captcha"
+            "/api/v1/verify-captcha",
+            "/mobileapi/login/",
+            "/api/v1/signup"
         ];
 
         $user = "Not Logged In";

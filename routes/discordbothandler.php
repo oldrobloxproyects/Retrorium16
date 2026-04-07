@@ -1,10 +1,13 @@
 <?php
+use Cocur\Slugify\Slugify;
 use watrlabs\router\Routing;
 use watrbx\sitefunctions;
 use watrlabs\api;
 use watrlabs\authentication;
 use watrbx\thumbnails;
 use watrbx\gameserver;
+use watrbx\relationship\friends;
+use Carbon\Carbon;
 
 
 function is_bot_authenticated() {
@@ -23,103 +26,58 @@ function is_bot_authenticated() {
     }
 }
 
-function isNolanAuthorized(){
-    header("Content-type: application/json");
-
-    if(isset($_SERVER['HTTP_AUTHORIZATION'])){
-
-        $auth = $_SERVER['HTTP_AUTHORIZATION'];
-
-        global $db;
-
-        $apikey = $db->table("nolanapikeys")->where("apikey", $auth)->first();
-
-        if(!$apikey){
-            die(createerror("Discord Bot is not authorized!", [], 401));
-        }
-
-    } else {
-        die(createerror("Discord Bot is not authorized!", '', 401));
-    }
-}
-
-
 
 global $router; // IMPORTANT: KEEP THIS HERE!
 
-$router->group('/api/v1/nolan-bot', function(){
+$router->group('/api/v1/discord-bot', function($router) {
 
-    global $router;
+    $router->get('/item-info', function(){
 
-    $router->get('/nodes', function(){
         global $db;
+
+        $auth = new authentication();
+        $thumbs = new thumbnails();
+        $slugify = new Slugify();
         $api = new api();
+        $Carbon = new Carbon();
 
-        $servers = $db->table("servers")->select(["server_id"])->get();
+        if(isset($_GET["id"])){
+            $id = (int)$_GET["id"];
 
-        $successjson = $api::create_success("Here is the grid.", $servers, 200);
+            $assetInfo = $db->table('assets')->where("id", $id)->first();
 
-        die($successjson);
+            if($assetInfo){
 
-    });
+                $boughtamount = $db->table("ownedassets")->where("assetid", $assetInfo->id)->count();
+                $creator = $auth->getuserbyid($assetInfo->owner);
+                $thumbnailurl = "https:" . $thumbs->get_asset_thumb($assetInfo->id);
+                $assetUrl = "https://www.watrbx.wtf/" . $slugify->slugify($assetInfo->name) . "-item?id=" . $assetInfo->id;
 
-    $router->post('/execute', function(){
-        if(isset($_POST["serverid"]) && isset($_POST["lua"])){
+                $name = htmlspecialchars_decode($assetInfo->name);
+                $description = htmlspecialchars_decode($assetInfo->description);
 
-            $serverid = $_POST["serverid"];
-            $lua = $_POST["lua"];
-
-            $func = new sitefunctions();
-            $gameserver = new gameserver();
-            $Grid = new \watrbx\Grid\Grid();
-            $api = new api();
-            
-
-            $jobid = $func->createjobid();
-
-            $serverinfo = $gameserver->get_server_info($serverid);
-
-            if($serverinfo){
-
-                $url = $gameserver->get_server_url($serverinfo);
-                $Close = $Grid->Close($url);
-
-                $jobInfo = [
-                    "Id"=>$jobid,
-                    "Expiration"=>120, // I don't think it should take longer than this to execute 
-                    "Category"=>1,
-                    "Cores"=>2
+                $assetResponse = [
+                    "id"=>$assetInfo->id,
+                    "name"=>"$name",
+                    "description"=>"$description",
+                    "amountSold"=>"$boughtamount",
+                    "thumbnailurl"=>$thumbnailurl,
+                    "creator"=>$creator->username,
+                    "url"=>$assetUrl,
+                    "created"=>$Carbon::createFromTimestamp($assetInfo->created)->diffForHumans(),
+                    "lastUpdated"=>$Carbon::createFromTimestamp($assetInfo->updated)->diffForHumans(),
                 ];
 
-                $ScriptInfo = [
-                    "Name"=>"Custom Script",
-                    "Script"=>$lua,
-                    "Arguments"=>[]
-                ];
-
-                [$success, $thing] = $gameserver->execute_job($jobInfo, $ScriptInfo, $serverinfo);
-
-                $Close->CloseJob($jobid);
-
-                if($success){
-                    die($api::create_success("Ran successfully!", ["success"=>$success, "result"=>$thing]));
-                } else {
-                    die($api::create_success("Ran successfully!", ["success"=>$success, "result"=>$thing]));                   
-                }
+                die($api::create_success("Found asset info!", $assetResponse));
 
             } else {
-                die($api::create_error("Failed to find server.", [], 404));
+                die($api::create_error("Couldn't find asset.", [], 404));
             }
 
         } else {
-            die($api::create_error("You didn't post something.", [], 400));
+
         }
     });
-
-}, 'isNolanAuthorized');
-
-
-$router->group('/api/v1/discord-bot', function($router) {
 
     $router->get('/get-userinfo', function(){
         if(isset($_GET["username"])){
@@ -127,15 +85,30 @@ $router->group('/api/v1/discord-bot', function($router) {
 
             $api = new api();
             $thumbs = new thumbnails();
+            $auth = new authentication();
+            $friends = new friends();
+            $gameserver = new gameserver();
+            $slugify = new Slugify();
+
 
             global $db;
             $userinfo = $db->table("users")->where("username", $username)->first();
 
             if($userinfo !== null){
                 $online = null;
-                $auth = new authentication();
+                
                 $online = $auth->is_online($userinfo->id);
                 $ingame = $auth->is_ingame($userinfo->id);
+                $friendCount = $friends->get_friend_count($userinfo->id);
+                $lastVisitedVisits = $gameserver->get_visits($userinfo->id, 1);
+                $lastVisited = $db->table("universes")->where("id", $lastVisitedVisits[0]->universeid)->first();
+                $visited = [];
+
+                if($lastVisited){
+                    $visited["id"] = $lastVisited->id;
+                    $visited["title"] = $lastVisited->title;
+                    $visited["url"] = "https://www.watrbx.wtf/games/".$lastVisited->id."/" . $slugify->slugify($lastVisited->title);
+                }
 
                 $activity = "Offline";
 
@@ -156,6 +129,8 @@ $router->group('/api/v1/discord-bot', function($router) {
                     "membership"=>$userinfo->membership,
                     "blurb"=>$userinfo->blurb,
                     "activity"=>$activity,
+                    "friendcount"=>"$friendCount",
+                    "lastPlayed"=>$visited
                 );
     
                 $successjson = $api::create_success("Found userinfo!", $userdata, 200);

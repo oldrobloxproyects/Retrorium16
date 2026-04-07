@@ -95,7 +95,6 @@ $router->post('/Game/Log.ashx', function(){
                     "Polybius",
                     "MrBean",
                     "ShitLayer",
-                    "Nuke",
                     "DecalSpam",
                     "asdfgh",
                     "the superbomb",
@@ -455,7 +454,7 @@ $router->get('/Game/ReportSystats.ashx', function() {
     $important = [
         "tochigi",
         "impala",
-        "robert",
+        "hector",
         "booing",
         "bobby",
         "vera",
@@ -484,7 +483,9 @@ $router->get('/Game/ReportSystats.ashx', function() {
         "omar",
         "moe",
         "lafayette",
-        "murdle"
+        "murdle",
+        "moded",
+        "hector"
     ];
 
     $gameserver = new gameserver();
@@ -506,9 +507,10 @@ $router->get('/Game/ReportSystats.ashx', function() {
         
         if($cheater){
             $discord = new discord();
-            $info = "None.";
+            $info = "Impossible Flag.";
             if(isset($systats[$message])){
                 $info = $systats[$message];
+
 
                 if(in_array($message, $important)){
                     $prepend = "<@&1400166306128461904> ";
@@ -532,13 +534,13 @@ $router->get('/Game/ReportSystats.ashx', function() {
 // TODO: Check api key
 $router->get('/GetAllowedSecurityVersions/', function(){
     header("Content-type: application/json");
-    die('{"data":["0.3.0pcplayer","INTERNALiosapp", "2.238.0x uwpapp"]}');
+    die('{"data":["0.5.0pcplayer","INTERNALiosapp", "2.238.0x uwpapp"]}');
 });
 
 $router->get('/GetAllowedMD5Hashes/', function(){
     //die("True");
     header("Content-type: application/json");
-    die('{"data":["b372beda29c94f50eb715792aca2205e"]}');
+    die('{"data":["c4642f255be2864d84b1b51e6f523409", "94ec96695c555fc41b7218a61f2c29ba"]}');
 });
 
 $router->get('/game/LoadPlaceInfo.ashx', function(){ //Todo: implement it (not important)

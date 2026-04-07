@@ -1,8 +1,11 @@
 <?php 
 use watrlabs\watrkit\pagebuilder;
 use watrlabs\authentication;
+use watrlabs\router\Routing;
+
 $pagebuilder = new pagebuilder();
 $auth = new authentication();
+$router = new Routing();
 
 $auth->requiresession();
 
@@ -10,8 +13,20 @@ global $currentuser;
 
 $userinfo = $currentuser;
 
+global $db;
 
+$universeInfo = $db->table("universes")->where("assetid", $placeId)->first();
+
+if(!$universeInfo){
+	$router->return_status(404);
+    die();
+}
+
+$assetInfo = $db->table("assets")->where("id", $placeId)->first();
 $pagebuilder->addresource('cssfiles', '/CSS/Base/CSS/FetchCSS?path=main___7000c43d73500e63554d81258494fa21_m.css');
+$pagebuilder->addresource('cssfiles', '/CSS/Base/CSS/FetchCSS?path=leanbase___213b3e760be9513b17fafaa821f394bf_m.css');
+$pagebuilder->addresource('cssfiles', '/CSS/Base/CSS/FetchCSS?path=page___5c81dac2107fac0cca40ea7d6cfd0c89_m.css');
+
 $pagebuilder->addresource('cssfiles', '/CSS/Base/CSS/FetchCSS?path=page___91ce90e508d798217cc5452e978970d5_m.css');
 //$pagebuilder->addresource('cssfiles', '/CSS/Pages/Roblox.css');
 //$pagebuilder->addresource('cssfiles', '/CSS/Pages/catalog.css');
@@ -63,13 +78,13 @@ $pagebuilder->buildheader();
                        <br><br>
 					</div>
 					<span id="userData" style="display: none;"></span>
-					<label class="form-label" for="Name">Name:</label>
-					<input autofocus="" class="text-box text-box-medium" id="title" name="title" type="text" value="">
+					<label class="form-label" for="Name" >Name:</label>
+					<input autofocus="" class="text-box text-box-medium" id="title" name="title" type="text" value="<?=$universeInfo->title?>">
 					<span id="nameRow"><span class="field-validation-valid" data-valmsg-for="Name" data-valmsg-replace="true"></span></span>
                     <br><br>
 					<label class="form-label" for="Description">Description:</label>
                     <br>
-					<textarea class="text-box text-area-medium" cols="80" id="info" maxlength="1000" name="info" rows="6"></textarea>
+					<textarea class="text-box text-area-medium" cols="80" id="info" maxlength="1000" name="info" rows="6"><?=$universeInfo->description?></textarea>
 					<span class="field-validation-valid" data-valmsg-for="Description" data-valmsg-replace="true"></span>
                     <br><br>
 					<label class="form-label" for="Genre">Genre:</label>
@@ -77,6 +92,12 @@ $pagebuilder->buildheader();
 						<option value="All">All</option>
 					</select>
 					<p></p>
+					<div>
+					   <div id="buttonRow" class="actionButtons">
+						  <a class="btn-medium btn-neutral" id="okButton">Save</a>
+						  <a href="/develop" class="btn-medium btn-negative" id="cancelButton">Cancel</a>
+					   </div>
+					</div>
 				 </div>
 				 <div id="playerAccess" class="default-hidden" style="display: none;">
 					<div class="headline">
