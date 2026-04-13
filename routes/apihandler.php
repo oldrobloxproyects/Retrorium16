@@ -416,7 +416,7 @@ $router->post('/my/account/sendverifyemail', function(){
                     http_response_code(403);
                     $return = [
                         "success"=>False,
-                        "error"=>"An error occured verifying your email, please try again later."
+                        "error"=>"Your email has dots in it's name, please remove the dots before the @ and try again."
                     ];
 
                     die(json_encode($return));
@@ -442,7 +442,7 @@ $router->post('/my/account/sendverifyemail', function(){
                     http_response_code(403);
                     $return = [
                         "success"=>False,
-                        "error"=>"This email is already in use by another user. Please try again later."
+                        "error"=>"This email is already in use by another user. Please try a different email."
                     ];
 
                     die(json_encode($return));
@@ -647,6 +647,11 @@ $router->get("/asset-thumbnail-3d/", function(){
 
             $renderinfo = $db->table("3dthumnails")->where("assetid", $assetId)->first();
 
+            if($assetinfo->moderation_status == "Deleted"){
+                http_response_code(401);
+                return ["Error"=>"This asset is not accessible."];
+            }
+
             if($renderinfo){
                 die($renderinfo->json);
             }
@@ -762,6 +767,11 @@ $router->get('/asset-thumbnail-3d/json', function(){
         $assetId = (int)$_GET["assetId"];
 
         $renderinfo = $db->table("assets")->where("id", $assetId)->first();
+
+        if($renderinfo->moderation_status == "Deleted"){
+            http_response_code(401);
+            return ["Error"=>"This asset is not accessible."];
+        }
 
         if($renderinfo){
             $json["Url"] = "/asset-thumbnail-3d/?assetId=$assetId";
@@ -3418,7 +3428,7 @@ $router->get('/games/getgameinstancesjson', function() {
                 "CurrentPlayers"=>$playerList,
                 "UserCanJoin"=>true,
                 "ShowShutdownButton"=>false,
-                "JoinScript"=>"",
+                "JoinScript"=>"Roblox.GameLauncher.joinGameInstance($server->placeid, \"$server->serverguid\")",
             );
         }
 
@@ -3833,6 +3843,10 @@ $router->get('/Game/PlaceLauncher.ashx', function() {
 
     $universeinfo = $db->table("universes")->where("assetid", $placeId)->first();
 
+    $discord = new discord();
+    $discord->set_webhook_url($_ENV["internalwebhook"]);
+    $discord->internal_log("$currentuser->username is attempting to join placeid $placeId on platform " . $func::returnPlatform(true), "Game Joining Attempt");
+
     // check existing game instances
     $gameinstances = $db->table("game_instances")->where("placeid", $placeId)->get();
     if ($gameinstances) {
@@ -3859,7 +3873,6 @@ $router->get('/Game/PlaceLauncher.ashx', function() {
     $gameinstance = $jobId ? $db->table("game_instances")->where("serverguid", $jobId)->first() : null;
 
     if (!$gameinstance) {
-        sleep(5); 
         $gameinstance = $jobId ? $db->table("game_instances")->where("serverguid", $jobId)->first() : null;
     }
 
@@ -3991,6 +4004,10 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
 
     $universeinfo = $db->table("universes")->where("assetid", $placeId)->first();
 
+    $discord = new discord();
+    $discord->set_webhook_url($_ENV["internalwebhook"]);
+    $discord->internal_log("$currentuser->username is attempting to join placeid $placeId on platform " . $func::returnPlatform(true), "Game Joining Attempt");
+
     // check existing game instances
     $gameinstances = $db->table("game_instances")->where("placeid", $placeId)->get();
     if ($gameinstances) {
@@ -4017,7 +4034,6 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
     $gameinstance = $jobId ? $db->table("game_instances")->where("serverguid", $jobId)->first() : null;
 
     if (!$gameinstance) {
-        sleep(5); 
         $gameinstance = $jobId ? $db->table("game_instances")->where("serverguid", $jobId)->first() : null;
     }
 

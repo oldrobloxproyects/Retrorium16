@@ -38,6 +38,13 @@ if(isset($_GET["page"])){
     }
 }
 
+$update = [
+    "views"=>$postInfo->views + 1
+];
+
+$db->table("forum_posts")->where("id", $postInfo->id)->update($update);
+
+
 $pagebuilder->addresource('cssfiles', '/CSS/Base/CSS/FetchCSS?path=main___52c69b42777a376ab8c76204ed8e75e2_m.css');
 $pagebuilder->addresource('cssfiles', '/CSS/Base/CSS/FetchCSS?path=page___f6e33d41f2d5a62b5a238c0bbdc70438_m.css');
 $pagebuilder->addresource('cssfiles', '/Forum/skins/default/style/default.css');

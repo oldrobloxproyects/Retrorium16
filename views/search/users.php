@@ -18,7 +18,7 @@ if(isset($_GET["keyword"])){
     $keyword = $_GET["keyword"];
 
     global $db;
-    $allusers = $db->table("users")->where("username", "LIKE", $keyword)->get();
+    $allusers = $db->table("users")->where("username", "LIKE", "%" . $keyword . "%")->get();
 
 }
 

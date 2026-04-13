@@ -106,7 +106,9 @@
 				padding: 10px;
 				}
 			</style>
+			
 			<div class="MyRobloxContainer">
+				<?=$pagebuilder->build_component("status", ["status"=>"confirm", "msg"=>"A new and improved avatar page is currently in the works. Expect it soon!"]);?>
 				<h1>Character Customizer</h1>
 				<div class="Column1f left-nav-menu">
 					<h2>

@@ -177,6 +177,7 @@ class gameserver {
     }
 
     public function is_gameserver_ip($ip) {
+        
         global $db;
         $result = $db->table("servers")
             ->where("ip", $ip)

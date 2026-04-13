@@ -31,13 +31,10 @@ if($sort === 3){
     foreach ($featuredgames as $featured){
         $universeids[] = $featured->universeid;
     }
-    $allgames = $db->table("universes")->where("public", 1)->whereIn("id", $universeids)->offset($startrows)->limit($maxrows)->get();
+    $allgames = $db->table("universes")->where("public", 1)->whereIn("id", $universeids)->offset($startrows)->limit($maxrows)->orderBy("id", "desc")->get();
 
     // Sort $allgames by the position of their id in $universeids
     $order = array_flip($universeids);
-    usort($allgames, function($a, $b) use ($order) {
-        return ($order[$a->id] ?? PHP_INT_MAX) <=> ($order[$b->id] ?? PHP_INT_MAX);
-    });
 
     foreach ($allgames as $game) {
         $pagebuilder->build_component("game", ["game" => $game, "thumbs"=>$thumbs, "slugify"=>$slugify, "auth"=>$auth, "gameserver"=>$gameserver]);

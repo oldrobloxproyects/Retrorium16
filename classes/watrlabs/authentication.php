@@ -727,16 +727,16 @@ class authentication {
         if ($laststipend <= $onedayago) {
             switch ($membership) {
                 case "BuildersClub":
-                    $this->award_stipend($userinfo, 25, 250);
+                    $this->award_stipend($userinfo, 100, 250);
                     break;
                 case "TurboBuildersClub":
-                    $this->award_stipend($userinfo, 45, 450);
+                    $this->award_stipend($userinfo, 200, 450);
                     break;
                 case "OutrageousBuildersClub":
-                    $this->award_stipend($userinfo, 70, 700);
+                    $this->award_stipend($userinfo, 400, 700);
                     break;
                 default:
-                    $this->award_stipend($userinfo, 10, 100);
+                    $this->award_stipend($userinfo, 50, 100);
                     break;
             }
         }

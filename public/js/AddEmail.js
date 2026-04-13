@@ -76,6 +76,8 @@ if (typeof Roblox.AddEmail === "undefined") {
                 declineText: cancelText,
                 onAccept: validate,
                 allowHtmlContentInBody: true,
+                allowHtmlContentInFooter: true,
+                footerText: "<a href='https://watrbx.wtf/Forum/ShowPost.aspx?PostID=407'>Need Help?</a>",
                 dismissable: false,
                 fieldValidationRequired: true
             });
@@ -111,6 +113,7 @@ if (typeof Roblox.AddEmail === "undefined") {
                     url: "/my/account/sendverifyemail",
                     cache: false,
                     type: 'post',
+                    dataType: "json",
                     data: {
                         email: email,
                         password: password
@@ -120,10 +123,19 @@ if (typeof Roblox.AddEmail === "undefined") {
                 });
 
                 function onSuccess(response) {
-                    Roblox.GenericConfirmation.close(); //force close the generic modal
                     $('#Processing').hide();
                     
-                        
+                    var data = (typeof response === "string") ? JSON.parse(response) : response;
+                    
+                    if (data.success === false) {
+                        $('#StandardError span').text(data.error || standardErrorText);
+                        $('#StandardError').show();
+                        $('.ConfirmationModalButtonContainer a').removeClass('btn-disabled-neutral');
+                        $('.ConfirmationModalButtonContainer a').removeClass('btn-disabled-negative');
+                        return false;
+                    }
+
+                    Roblox.GenericConfirmation.close();
                     Roblox.GenericConfirmation.open({
                         titleText: emailChangedText,
                         bodyContent: emailVerificationText,
@@ -131,11 +143,17 @@ if (typeof Roblox.AddEmail === "undefined") {
                         declineColor: Roblox.GenericConfirmation.none,
                         dismissable: false
                     });
-                return false;
+                    return false;
                 }
 
                 function onError(response) {
-                    $('#StandardError span').text(response.Message);
+                    var message = standardErrorText;
+                    try {
+                        var parsed = (typeof response.responseText === "string") ? JSON.parse(response.responseText) : {};
+                        message = parsed.error || message;
+                    } catch(e) {}
+
+                    $('#StandardError span').text(message);
                     $('#StandardError').show();
                     $('#Processing').hide();
                     $('.ConfirmationModalButtonContainer a').removeClass('btn-disabled-neutral');

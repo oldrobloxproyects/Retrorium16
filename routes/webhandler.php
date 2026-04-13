@@ -62,8 +62,8 @@ $router->get('/marketplace/productinfo', function(){
         if($assetinfo !== null){
             $creatorinfo = $auth->getuserbyid($assetinfo->owner);
 
-            $productinfo["Name"] = $assetinfo->name;
-            $productinfo["Description"] = $assetinfo->description;
+            $productinfo["Name"] = htmlspecialchars_decode($assetinfo->name);
+            $productinfo["Description"] = htmlspecialchars_decode($assetinfo->description);
             $productinfo["AssetTypeId"] = $assetinfo->prodcategory;
             $productinfo["Created"] = date('c', $assetinfo->created);
             $productinfo["Updated"] = date('c', $assetinfo->updated);
@@ -415,8 +415,7 @@ $router->get("/UploadMedia/UploadVideo.aspx", function() {
 });
 
 $router->get('/thumbnail/user-avatar', function(){ 
-    http_response_code(500);
-    die();
+    return ['Url' => 'https://cdn.watrbx.wtf/503b295fa0d2216558136b355422b9f9', 'Final' => true];
 });
 
 $router->get('/groupadmin', function(){ 
@@ -673,6 +672,101 @@ $router->get('/places/create', function(){
 $router->get('/login/Default.aspx', function(){
     header("Location: /newlogin");
     die();
+});
+
+function aspnet_updatepanel_response(array $panels, string $form_action = '/My/Character.aspx', string $page_title = 'Avatar'): string
+{
+    $out = '';
+
+    foreach ($panels as $panelId => $html) {
+        $len = strlen($html);
+        $out .= "{$len}|updatePanel|{$panelId}|{$html}|";
+    }
+
+    $vs = $_POST['__VIEWSTATE'] ?? '';
+    $vsg = $_POST['__VIEWSTATEGENERATOR'] ?? '';
+    $ev = $_POST['__EVENTVALIDATION'] ?? '';
+
+    $out .= strlen($vs) . "|hiddenField|__VIEWSTATE|{$vs}|";
+    $out .= strlen($vsg) . "|hiddenField|__VIEWSTATEGENERATOR|{$vsg}|";
+    $out .= strlen($ev) . "|hiddenField|__EVENTVALIDATION|{$ev}|";
+    $out .= "0|postBackControlIDs|||";
+    $out .= "0|asyncPostBackControlIDs|||";
+
+    $panelIds = implode(',', array_keys($panels));
+    $len = strlen($panelIds);
+    $out .= "{$len}|panelsToRefreshIDs||{$panelIds}|";
+
+    $out .= "0|childUpdatePanelIDs|||";
+    $out .= "0|updatePanelIDs|||";
+    
+    $out .= "2|asyncPostBackTimeout|90|";
+
+    $faLen = strlen($form_action);
+    $out .= "{$faLen}|formAction|{$form_action}|";
+
+    $ptLen = strlen($page_title);
+    $out .= "{$ptLen}|pageTitle|{$page_title}|";
+
+    return $out;
+}
+
+$router->get("/my/character2.aspx", function() {
+
+    // TODO: Improve this. A LOT.
+
+    $page = new pagebuilder;
+
+    $page::get_template("improved_avatar");
+});
+
+$router->post("/my/character2.aspx", function() {
+
+    while (ob_get_level()) ob_end_clean();
+    
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Content-Encoding: identity');
+    header('X-AspNet-Version: 2.0.50727');
+    header('X-Powered-By: ASP.NET');
+
+    // Process the action first (wear/remove/color change)
+    // ... your action handling code ...
+
+
+    $pagebuilder = new pagebuilder();
+
+    // Then re-render the page and extract panels from DOM
+    ob_start();
+    
+    echo $pagebuilder->build_component("wardrobe", ["status"=>"confirm", "msg"=>"A new and improved avatar page is currently in the works. Expect it soon!"]);
+
+    $pageHtml = ob_get_clean();
+    
+    $dom = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $dom->loadHTML($pageHtml);
+    libxml_clear_errors();
+
+    $panelIds = [
+        'ctl00_ctl00_cphRoblox_cphMyRobloxContent_UpdatePanelAccoutrements',
+        'ctl00_ctl00_cphRoblox_cphMyRobloxContent_UpdatePanelWardrobe',
+        'ctl00_ctl00_cphRoblox_cphMyRobloxContent_CustomizeCharacterUpdatePanelAvatar',
+    ];
+
+    $out = '';
+    foreach ($panelIds as $panelId) {
+        $el = $dom->getElementById($panelId);
+        if ($el) {
+            $html = $dom->saveHTML($el);
+            // strip the outer div wrapper tag
+            $html = preg_replace('/^<div[^>]*>/', '', $html);
+            $html = preg_replace('/<\/div>$/', '', trim($html));
+            $out .= strlen($html) . '|updatePanel|' . $panelId . '|' . $html . '|';
+        }
+    }
+
+    echo $out;
+    exit;
 });
 
 $router->get("/my/character.aspx", function() {

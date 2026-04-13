@@ -1,4 +1,5 @@
 <?php
+use rbx\security;
 use watrlabs\router\Routing;
 use watrlabs\authentication;
 use watrbx\gameserver;
@@ -155,6 +156,27 @@ $router->get('/asset/', function() {
 
     global $db;
 
+    $useragent = $_SERVER['HTTP_USER_AGENT'];
+
+    $id = basename(isset($_GET['id']) ? $_GET['id'] : (isset($_GET['ID']) ? $_GET['ID'] : 0));
+    $exploded = explode("=", $id);
+
+    if(str_contains($useragent, "Retros3")){
+        if($id <= 30){
+            $security = new security();
+            header("Content-type: text/lua");
+
+            $asset = "\n" . file_get_contents("../storage/2013/corescripts/" . $id);
+
+            $asset = str_replace("watrbx.wtf", $_ENV["APP_DOMAIN"], $asset);
+            $asset = str_replace("watrbx.xyz", $_ENV["APP_DOMAIN"], $asset);
+            $asset = str_replace("roblox.com", $_ENV["APP_DOMAIN"], $asset);
+
+            echo $security->signScriptAlt($asset, $id);
+            die();
+        }
+    }
+
     $id = basename(isset($_GET['id']) ? $_GET['id'] : (isset($_GET['ID']) ? $_GET['ID'] : 0));
     $exploded = explode("=", $id);
 
@@ -236,6 +258,12 @@ $router->get('/asset/', function() {
         $asset = $db->table("assets")->where("id", $id)->first();
 
         if($asset !== null){
+
+            if($asset->moderation_status == "Deleted"){
+                http_response_code(401);
+                return ["Error"=>"This asset is not accessible."];
+            }
+
             if($asset->prodcategory == 9){
 
                 if($currentuser){
@@ -484,8 +512,7 @@ $router->get('/Game/ReportSystats.ashx', function() {
         "moe",
         "lafayette",
         "murdle",
-        "moded",
-        "hector"
+        "hector",
     ];
 
     $gameserver = new gameserver();

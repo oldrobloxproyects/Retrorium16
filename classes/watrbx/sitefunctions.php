@@ -28,6 +28,29 @@ class sitefunctions {
         return $decrypted;
     }
 
+    public static function returnPlatform($returnPc = false){
+
+        $useragent = $_SERVER['HTTP_USER_AGENT'];
+
+        if(strpos($useragent, "Android")){
+            return "Android";
+        }
+
+        if(strpos($useragent, "ROBLOX iOS App")){
+            return "iOS";
+        }
+
+        if(strpos($useragent, "WebView")){
+            return "UWP (This shouldn't be possible)";
+        }
+
+        if($returnPc){
+            return "PC";
+        }
+
+        return false;
+    }
+
     public static function export($rows, $filename)
     {
 

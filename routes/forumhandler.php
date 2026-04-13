@@ -375,6 +375,8 @@ $router->post("/Forum/ShowPost.aspx", function(){
             header("Location: /Forum/ShowPost.aspx?PostID=" . $postid);
             die();
         }
+
+            
     } else {
         http_response_code(400);
         die();

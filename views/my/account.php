@@ -18,9 +18,9 @@ $pagebuilder->addresource('jsfiles', '/js/jquery.validate.js');
 $pagebuilder->addresource('jsfiles', '/js/jquery.validate.unobtrusive.js');
 $pagebuilder->addresource('jsfiles', '/js/GenericModal.js');
 $pagebuilder->addresource('jsfiles', '/js/SignupFormValidator.js');
-$pagebuilder->addresource('jsfiles', '/js/My/AccountMVC.js?t=5');
+$pagebuilder->addresource('jsfiles', '/js/My/AccountMVC.js?t=7');
 $pagebuilder->addresource('jsfiles', '/js/jquery.validate.js');
-$pagebuilder->addresource('jsfiles', '/js/AddEmail.js?t=21');
+$pagebuilder->addresource('jsfiles', '/js/AddEmail.js?t=25');
 $pagebuilder->addresource('jsfiles', '/js/SuperSafePrivacyIndicator.js');
 $pagebuilder->addresource('jsfiles', '/js/GenericConfirmation.js');
 

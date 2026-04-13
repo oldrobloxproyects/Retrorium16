@@ -232,7 +232,7 @@ class thumbnails {
 
         return match ($asset->moderation_status) {
             "Pending" => "/images/defaultimage.png?t=1",
-            "Deleted" => "//cdn/watrbx.wtf/94d99af3ba4bc501d80b51580ffa9b4a3031560c.png",
+            "Deleted" => "//cdn.watrbx.wtf/94d99af3ba4bc501d80b51580ffa9b4a3031560c.png",
             "Approved" => null,
             default   => "/images/defaultimage.png?t=1",
         };

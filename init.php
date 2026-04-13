@@ -90,4 +90,16 @@ try {
     die();
 }
 
-date_default_timezone_set('America/New_York');
+try {
+    $timezone = $_COOKIE['timezone'] ?? 'UTC';
+    if (in_array($timezone, timezone_identifiers_list())) {
+        date_default_timezone_set($timezone);
+    } else {
+        error_log("Falling back to est");
+        date_default_timezone_set('America/New_York');
+    }
+} catch (ErrorException $e){
+    error_log("Falling back to est, an error occured.");
+    date_default_timezone_set('America/New_York');
+}
+
