@@ -418,7 +418,12 @@ $router->get('/thumbnail/user-avatar', function(){
     return ['Url' => 'https://cdn.watrbx.wtf/503b295fa0d2216558136b355422b9f9', 'Final' => true];
 });
 
-$router->get('/groupadmin', function(){ 
+$router->get('/my/groupadmin.aspx', function(){
+    global $currentuser;
+    if (!$currentuser) {
+        header("Location: /newlogin");
+        exit;
+    }
     $page = new pagebuilder;
     $page::get_template("groups/groupadmin");
 });
@@ -987,10 +992,133 @@ $router->post('/my/character.aspx', function() {
     die();
 });
 
-$router->get("/my/groups.aspx", function() {
+$router->get('/my/groups.aspx', function(){
+    global $currentuser;
+    if (!$currentuser) {
+        header("Location: /newlogin");
+        exit;
+    }
     $page = new pagebuilder;
     $page::get_template("groups/default");
 });
+
+$router->get('/my/creategroup.aspx', function(){
+    global $currentuser;
+    if (!$currentuser) {
+        header("Location: /newlogin");
+        exit;
+    }
+    
+    $page = new pagebuilder;
+    $page::get_template("groups/creategroup");
+    
+});
+
+$router->post('/my/creategroup.aspx', function(){
+    global $currentuser;
+    global $db;
+    global $s3_client;
+
+    if (!$currentuser) {
+        header("Location: /newlogin");
+        exit;
+    }
+
+    $title = trim($_POST['name'] ?? '');
+    $desc  = trim($_POST['description'] ?? '');
+
+    if ($title === '') {
+        $page = new pagebuilder;
+        $page->setlegacy(true);
+        $page->set_page_name("Create Group");
+        $page->buildheader();
+        $page::get_template("groups/creategroup", ["error" => "Group name is required."]);
+        $page->build_footer();
+        return;
+    }
+
+    $emblemMd5 = null;
+    if (isset($_FILES["emblem"]) && $_FILES["emblem"]["error"] === UPLOAD_ERR_OK) {
+        $imagesize = getimagesize($_FILES["emblem"]["tmp_name"]);
+        if ($imagesize === false) {
+            $page = new pagebuilder;
+            $page->setlegacy(true);
+            $page->set_page_name("Create Group");
+            $page->buildheader();
+            $page::get_template("groups/creategroup", ["error" => "Invalid image file."]);
+            $page->build_footer();
+            return;
+        }
+        $emblemMd5 = md5_file($_FILES["emblem"]["tmp_name"]);
+        try {
+            $s3_client->putObject([
+                'Bucket'     => $_ENV["R2_BUCKET"],
+                'Key'        => $emblemMd5,
+                'SourceFile' => $_FILES["emblem"]["tmp_name"]
+            ]);
+        } catch (Exception $e) {
+            $page = new pagebuilder;
+            $page->setlegacy(true);
+            $page->set_page_name("Create Group");
+            $page->buildheader();
+            $page::get_template("groups/creategroup", ["error" => "Failed to upload emblem."]);
+            $page->build_footer();
+            return;
+        }
+    }
+
+    $groupId = $db->table("groups")->insert([
+        "iconid"      => 0,
+        "title"       => htmlspecialchars($title),
+        "description" => htmlspecialchars($desc),
+        "shout"       => "",
+        "robux"       => 0,
+        "tix"         => 0,
+        "emblem"      => $emblemMd5
+    ]);
+
+    $db->table("group_roles")->insert([
+        "name"     => "Owner",
+        "priority" => 255,
+        "groupid"  => $groupId
+    ]);
+
+    $db->table("group_roles")->insert([
+        "name"     => "Admin",
+        "priority" => 254,
+        "groupid"  => $groupId
+    ]);
+
+    $db->table("group_roles")->insert([
+        "name"     => "Member",
+        "priority" => 1,
+        "groupid"  => $groupId
+    ]);
+
+    $ownerRole = $db->table("group_roles")
+        ->where("groupid", $groupId)
+        ->where("priority", 255)
+        ->first();
+
+    if (!$ownerRole) {
+        $page = new pagebuilder;
+        $page->setlegacy(true);
+        $page->set_page_name("Create Group");
+        $page->buildheader();
+        $page::get_template("groups/creategroup", ["error" => "Something went wrong. Please try again."]);
+        $page->build_footer();
+        return;
+    }
+
+    $db->table("hasrole")->insert([
+        "userid" => $currentuser->id,
+        "roleid" => $ownerRole->id
+    ]);
+
+    header("Location: /my/groups.aspx?gid=" . $groupId);
+    exit;
+});
+
 
 $router->get("/search/users", function() {
     $page = new pagebuilder;

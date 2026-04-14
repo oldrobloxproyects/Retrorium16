@@ -94,7 +94,8 @@ try {
             "datapershandler",
             "fingerprinthandler",
             "accounthandler",
-            "2013api"
+            "2013api",
+            "grouphandler"
         ];
 
         foreach ($routers as $r) {
