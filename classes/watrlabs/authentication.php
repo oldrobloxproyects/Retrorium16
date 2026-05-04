@@ -559,6 +559,7 @@ class authentication {
                     return $errorjson;
                 }
                 
+                $sitefunc = new sitefunctions();
 
                 if($this->havesession()){
                     $this->relateaccount($user->id);
@@ -989,12 +990,20 @@ class authentication {
     }
 
     public function requiresession() {
+
+        $func = new sitefunctions();
+
+        $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $uriraw = $_SERVER['REQUEST_URI'];
+
         if($this->havesession()){
             if(!$this->hasaccount()){
+                setcookie("redirectUri", $func->encrypt($uriraw), time() + 600, "/", $_ENV["APP_DOMAIN"]);
                 header("Location: /newlogin");
                 die();
             }
         } else {
+            setcookie("redirectUri", $func->encrypt($uriraw), time() + 600, '/', $_ENV["APP_DOMAIN"]);
             header("Location: /newlogin");
             die();
         }

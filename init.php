@@ -28,7 +28,9 @@ register_shutdown_function(function () {
     $error = error_get_last();
 
     if ($error !== null) {
-        ob_clean();
+        if (ob_get_level() > 0) {
+	        ob_clean();
+	    }
         http_response_code(500);
         header("Content-type: text/plain");
         var_dump($error);

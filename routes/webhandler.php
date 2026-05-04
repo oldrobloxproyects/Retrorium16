@@ -311,26 +311,32 @@ $router->get('/Membership/NotApproved.aspx', function(){
 
 $router->get('/{slug}-item', function($thing){
     $router = new Routing();
-
-    if(isset($_GET["id"])){
-        $id = (int)$_GET["id"];
-        global $db;
-
-        $asset = $db->table("assets")->where("id", $id)->first();
-
-        if($asset !== null){
-            $page = new pagebuilder;
-            $page::get_template("item", array("asset"=>$asset));
+    $page = new pagebuilder;
+    
+    if(isset($_COOKIE["has_read"])){
+        if(isset($_GET["id"])){
+            $id = (int)$_GET["id"];
+            global $db;
+    
+            $asset = $db->table("assets")->where("id", $id)->first();
+    
+            if($asset !== null){
+                
+                $page::get_template("item", array("asset"=>$asset));
+            } else {
+                $router->return_status(404);
+                die();
+            }
+    
         } else {
             $router->return_status(404);
             die();
         }
-
     } else {
-        $router->return_status(404);
-        die();
+        $page::get_template("notrobloxindex");
     }
 
+    
 });
 
 $router->get('/Upgrades/BuildersClubMemberships.aspx', function() {
@@ -340,7 +346,11 @@ $router->get('/Upgrades/BuildersClubMemberships.aspx', function() {
 
 $router->get("/games", function() {
     $page = new pagebuilder;
-    $page::get_template("games");
+    if(isset($_COOKIE["has_read"])){
+        $page::get_template("games");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->get('/newlogin', function() {
@@ -356,17 +366,29 @@ $router->get('/login123', function() {
 
 $router->get("/catalog", function() {
    $page = new pagebuilder;
-   $page::get_template("catalog");
+   if(isset($_COOKIE["has_read"])){
+        $page::get_template("catalog");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->get("/catalogbrowse.aspx", function() {
    $page = new pagebuilder;
-   $page::get_template("catalogbrowse");
+   if(isset($_COOKIE["has_read"])){
+        $page::get_template("catalogbrowse");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->get("/catalog/browse.aspx", function() {
    $page = new pagebuilder;
-   $page::get_template("catalogbrowse");
+   if(isset($_COOKIE["has_read"])){
+        $page::get_template("catalogbrowse");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->get("/Login/iFrameLogin.aspx", function() {
@@ -376,12 +398,20 @@ $router->get("/Login/iFrameLogin.aspx", function() {
 
 $router->get('/games/{id}/{urlfriendly}', function($id, $urlfriendly){
     $page = new pagebuilder;
-    $page::get_template("universe", ["id"=>$id]);
+    if(isset($_COOKIE["has_read"])){
+        $page::get_template("universe", ["id"=>$id]);
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->get("/upgrades/robux", function() {
     $page = new pagebuilder;
-    $page::get_template("upgrades/robux");
+    if(isset($_COOKIE["has_read"])){
+        $page::get_template("upgrades/robux");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->get("/develop", function() {
@@ -435,7 +465,11 @@ $router->get('/ResetPassword.aspx', function(){
 
 $router->get('/Login/ResetPasswordRequest.aspx', function(){
     $page = new pagebuilder;
-    $page::get_template("requestpassreset");
+    if(isset($_COOKIE["has_read"])){
+        $page::get_template("requestpassreset");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->post('/Login/ResetPasswordRequest.aspx', function(){
@@ -640,7 +674,11 @@ $router->get('/Help/Builderman.aspx', function(){
 
 $router->get("/download", function() {
     $page = new pagebuilder;
-    $page::get_template("download");
+    if(isset($_COOKIE["has_read"])){
+        $page::get_template("download");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->get("/my/newaccount", function() {
@@ -1122,7 +1160,11 @@ $router->post('/my/creategroup.aspx', function(){
 
 $router->get("/search/users", function() {
     $page = new pagebuilder;
-    $page::get_template("search/users");
+    if(isset($_COOKIE["has_read"])){
+        $page::get_template("search/users");
+    } else {
+        $page::get_template("notrobloxindex");
+    }
 });
 
 $router->get("/my/money.aspx", function() {

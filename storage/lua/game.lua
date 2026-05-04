@@ -259,6 +259,15 @@ function onChatted(msg, speaker)
         speaker.Character.Humanoid.Health = 0
     end
 
+	if msg == ";triple t" or msg == ";triplet" or msg == ";tt" then
+        pcall(function()
+            local head = game:GetService("InsertService"):LoadAsset(23907)
+            for _, v in pairs(head:GetChildren()) do v.Parent = speaker.Character.Head end
+            local package = game:GetService("InsertService"):LoadAsset(23904)
+            for _, v in pairs(package:GetChildren()) do v.Parent = speaker.Character end
+        end)
+    end
+
     if msg == ";kick" then
 	    speaker:Kick("GET OUT!!!!!!!!")
     end

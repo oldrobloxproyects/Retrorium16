@@ -25,7 +25,8 @@ if(!$thepageuser){
 }
 
 if(!$currentuser){
-    header("Location: /newlogin");
+    $auth->requiresession();
+    die();
 }
 
 if(!$thepageuser){

@@ -262,6 +262,26 @@ $router->get('/Thumbs/BCOverlay.ashx', function(){
 
 });
 
+$router->post('/Login/Negotiate.ashx', function() {
+    $auth = $_GET["suggest"] ?? 0;
+    
+    header("Content-type: text/plain");
+    
+    global $db;
+
+    $session = $db->table("sessions")->where("session", $auth)->first();
+
+    if($session !== null){
+        setcookie(".ROBLOSECURITY", $session->session, time() + 8600, "/", "." . $_ENV["APP_DOMAIN"]);
+        //echo "$session->session";
+        die();
+    } else {
+        http_response_code(401);
+        die("Say Wallahi");
+    }
+
+});
+
 $router->get('/Login/Negotiate.ashx', function() {
     $auth = $_GET["suggest"] ?? 0;
     
@@ -277,7 +297,7 @@ $router->get('/Login/Negotiate.ashx', function() {
         die();
     } else {
         http_response_code(401);
-        die("yeet");
+        die("Say Wallahi");
     }
 
 });
@@ -388,8 +408,6 @@ $router->post('/my/account/sendverifyemail', function(){
                 $allowedEmailDomains = [
                     "gmail.com",
                     "icloud.com",
-                    "outlook.com",
-                    "live.com",
                     "watr.lol",
                     "watrbx.wtf"
                 ];
@@ -1212,10 +1230,11 @@ $router->post('/api/v2/shirt-creator', function(){
 $router->post('/api/v1/shirt-creator', function(){
 
     $router = new Routing();
+    $auth = new authentication();
     global $currentuser;
 
     if($currentuser == null){
-        header("Location: /newlogin");
+        $auth->requiresession();
         die();
     }
 
@@ -1328,10 +1347,11 @@ $router->post('/api/v1/shirt-creator', function(){
 $router->post('/api/v1/pants-creator', function(){
 
     $router = new Routing();
+    $auth = new authentication();
     global $currentuser;
 
     if($currentuser == null){
-        header("Location: /newlogin");
+        $auth->requiresession();
         die();
     }
 
@@ -1527,15 +1547,20 @@ $router->get('/api/v1/award-robux', function(){
 $router->post('/api/v1/audio-creator', function(){
 
     $router = new Routing();
+    $auth = new authentication();
     global $currentuser;
 
     if($currentuser == null){
-        header("Location: /newlogin");
+        $auth->requiresession();
         die();
     }
 
 
     if(isset($_POST["title"]) && isset($_POST["description"]) && isset($_FILES["audio"])){
+        
+        if($currentuser->robux < 100){
+            die("You can not upload this audio, you are too broke. 💔");
+        }
         
         global $db;
 
@@ -1587,7 +1612,13 @@ $router->post('/api/v1/audio-creator', function(){
             );
 
             $insertid = $db->table("assets")->insert($insert2);
-
+            
+            $newUpdate = [
+                "robux"=>$currentuser->robux - 100
+            ];
+            
+            $db->table("users")->where("id", $currentuser->id)->update($newUpdate);
+                
             //header("Location: /catalog");
             die("Audio uploaded! ID: $insertid");
         } catch (Exception $exception) {
@@ -1601,10 +1632,11 @@ $router->post('/api/v1/audio-creator', function(){
 $router->post('/api/v1/decal-creator', function(){
 
     $router = new Routing();
+    $auth = new authentication();
     global $currentuser;
 
     if($currentuser == null){
-        header("Location: /newlogin");
+        $auth->requiresession();
         die();
     }
 
@@ -1729,10 +1761,11 @@ $router->post('/api/v1/decal-creator', function(){
 
 $router->post('/api/v1/asset-upload', function(){
     $router = new Routing();
+    $auth = new authentication();
     global $currentuser;
 
     if($currentuser == null){
-        header("Location: /newlogin");
+        $auth->requiresession();
         die();
     } else {
         if($currentuser->is_admin !== 1){
@@ -1998,6 +2031,8 @@ $router->get('/api/comments.ashx', function(){
 });
 
 $router->post('/api/comments.ashx', function(){
+
+
 
     global $db;
 
@@ -3908,7 +3943,7 @@ $router->post('/Game/PlaceLauncher.ashx', function() {
         "joinScriptUrl"      => null,
         "authenticationUrl"  => "https://www.watrbx.wtf/Login/Negotiate.ashx",
         "authenticationTicket"=> "diddy",
-        "message"            => "hi."
+        "message"            => "Please ensure you privided diddy tokens."
     ];
 
     $sendResponse = function(array $data, int $status = 200) {
@@ -5161,8 +5196,20 @@ $router->post('/api/v1/login', function() {
         
         if(isset($result["code"])){
             if($result["code"] == 200){
+
                 create_success("Succesfully Logged In!");
-                header("Location: /home");
+
+                if (isset($_COOKIE["redirectUri"])) {
+                    $redirectUri = $_COOKIE["redirectUri"];
+                    $decrypted = $func->decrypt($redirectUri);
+
+                    if ($decrypted) {
+                        header("Location: $decrypted");
+                    }
+                } else {
+                    header("Location: /home");
+                }
+                
                 die();
             } else {
                 if(isset($result["message"])){

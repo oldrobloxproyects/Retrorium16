@@ -263,6 +263,11 @@ $router->get('/asset/', function() {
                 http_response_code(401);
                 return ["Error"=>"This asset is not accessible."];
             }
+            
+            if($asset->moderation_status == "Pending"){
+                http_response_code(401);
+                return ["Error"=>"This asset is not accessible."];
+            }
 
             if($asset->prodcategory == 9){
 
