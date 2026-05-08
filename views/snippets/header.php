@@ -95,7 +95,7 @@ if(isset($_SERVER['HTTP_USER_AGENT'])){
     Roblox.AdsHelper = Roblox.AdsHelper || {};
 
     Roblox.AdsHelper.toggleAdsSlot = function (slotId, GPTRandomSlotIdentifier) {
-        var gutterAdsEnabled = false;
+        var gutterAdsEnabled = true;
         if (gutterAdsEnabled) {
             googletag.display(GPTRandomSlotIdentifier);
             return;
@@ -512,7 +512,7 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
                 </li>
                 <li>
                     <a href="/my/groups.aspx" id="nav-group">
-                        <span class="rbx-icon-nav-group"></span><span class="disabled">Groups</span>
+                        <span class="rbx-icon-nav-group"></span><span >Groups</span>
                     </a>
                 </li>
                 <li>

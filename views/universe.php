@@ -2565,18 +2565,6 @@ $pagebuilder->buildheader();
         <div id="content">
             <video id="contentElement" />
         </div>
-        <div id="videoPrerollMainDiv"></div>
-        <div id="videoPrerollCompanionAd">
-            
-                <script type="text/javascript">
-                    googletag.cmd.push(function () {
-                        googletag.defineSlot('/1015347/VideoPrerollUnder13', [300, 250], 'videoPrerollCompanionAd')
-                            .addService(googletag.companionAds());
-                        googletag.enableServices();
-                        googletag.display('videoPrerollCompanionAd');
-                    });
-                </script>
-        </div>
         <div id="videoPrerollLoadingDiv">
             Loading <span id="videoPrerollLoadingPercent">0%</span> - <span id="videoPrerollMadStatus" class="MadStatusField">Starting game...</span><span id="videoPrerollMadStatusBackBuffer" class="MadStatusBackBuffer"></span>
             <div id="videoPrerollLoadingBar">
@@ -2589,7 +2577,20 @@ $pagebuilder->buildheader();
             <a href="https://www.watrbx.wtf/premium/membership?ctx=preroll" target="_blank" class="btn-medium btn-primary" id="videoPrerollJoinBCButton">Join Builders Club</a>
         </div>
     </div>   
-        <script type="text/javascript" src="//imasdk.googleapis.com/js/sdkloader/ima3.js"></script>
+        <style>
+
+            #content {
+                width: 100%;
+                height: 100%;
+            }
+
+            #contentElement {
+                width: 100%;
+                height: 100%;
+                aspect-ratio: 16 / 9;
+            }
+
+        </style>
     <script type="text/javascript">
         $(function () {
             var videoPreRollDFP = Roblox.VideoPreRollDFP;
@@ -2597,8 +2598,8 @@ $pagebuilder->buildheader();
                 var customTargeting = Roblox.VideoPreRollDFP.customTargeting;
                 videoPreRollDFP.showVideoPreRoll = false;
                 videoPreRollDFP.loadingBarMaxTime = 33000;
-                videoPreRollDFP.videoLoadingTimeout = 10;
-                videoPreRollDFP.videoPlayingTimeout = 10;
+                videoPreRollDFP.videoLoadingTimeout = 10000;
+                videoPreRollDFP.videoPlayingTimeout = 60000;
                 videoPreRollDFP.videoLogNote = "";
                 videoPreRollDFP.logsEnabled = true;
                 videoPreRollDFP.adUnit = "/1015347/VideoPrerollUnder13";
@@ -2789,7 +2790,7 @@ $pagebuilder->buildheader();
 
 
     
-    <script type='text/javascript' src='/js/22f5b93b0e23b69d9c48f68ea3c65fe3.js.gzip?t=25'></script>
+    <script type='text/javascript' src='/js/22f5b93b0e23b69d9c48f68ea3c65fe3.js.gzip?t=27'></script>
     <script type='text/javascript' src='/js/6385cae49dc708a8f2f93167ad17466d.js.gzip'></script>
     <script type='text/javascript' src='/js/59e30cf6dc89b69db06bd17fbf8ca97c.js.gzip'></script>
     <script type='text/javascript' src='/js/f3251ed8271ce1271b831073a47b65e3.js.gzip'></script>

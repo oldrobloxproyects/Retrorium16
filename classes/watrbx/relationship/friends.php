@@ -12,7 +12,7 @@ class friends {
         $this->db = $db;
     }
 
-    private function buildFriendQuery($userid, $limit = null, $offset = null) {
+    private function buildFriendQuery($userid) {
         $q1 = $this->db->table("friends")
             ->select(["users.id", "users.username"])
             ->where("friends.userid", $userid)
@@ -62,19 +62,18 @@ class friends {
         return $all_friends;
     }
 
-    public function get_friend_count($userid){
+    public function get_friend_count($userid) {
+        $c1 = $this->db->table("friends")
+            ->where("userid", $userid)
+            ->where("status", "accepted")
+            ->count();
 
-        global $db;
+        $c2 = $this->db->table("friends")
+            ->where("friendid", $userid)
+            ->where("status", "accepted")
+            ->count();
 
-        [$query1, $query2] = $this->buildFriendQuery($userid);
-
-        $friends1 = $query1->count();
-        $friends2 = $query2->count();
-
-        $all_friends = $friends1 + $friends2;
-
-        return $all_friends;
-
+        return $c1 + $c2;
     }
 
     public function get_requests($userid) {

@@ -313,7 +313,7 @@ $router->get('/{slug}-item', function($thing){
     $router = new Routing();
     $page = new pagebuilder;
     
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || str_contains($_SERVER['HTTP_USER_AGENT'], "discord")){
         if(isset($_GET["id"])){
             $id = (int)$_GET["id"];
             global $db;
@@ -1031,15 +1031,39 @@ $router->post('/my/character.aspx', function() {
 });
 
 $router->get('/my/groups.aspx', function(){
+<<<<<<< HEAD
     global $currentuser;
     if (!$currentuser) {
         header("Location: /newlogin");
         exit;
     }
+=======
+    
+    $auth = new authentication();
+    $auth->requiresession();
+
+>>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     $page = new pagebuilder;
     $page::get_template("groups/default");
 });
 
+<<<<<<< HEAD
+=======
+$router->post('/my/groups.aspx', function(){
+
+
+    if(isset($_POST["GroupAdmin"]) && isset($_POST["GroupId"])){
+
+        $groupId = (int)$_POST["GroupId"];
+        header("Location: /my/groupadmin.aspx?gid=$groupId");
+
+    } else {
+        $page = new pagebuilder;
+        $page::get_template("groups/creategroup");
+    }
+});
+
+>>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
 $router->get('/my/creategroup.aspx', function(){
     global $currentuser;
     if (!$currentuser) {
@@ -1153,11 +1177,22 @@ $router->post('/my/creategroup.aspx', function(){
         "roleid" => $ownerRole->id
     ]);
 
+<<<<<<< HEAD
+=======
+    $discord = new discord();
+    $discord->set_webhook_url($_ENV["GROUPS_WEBHOOK"]);
+    $discord->internal_log($currentuser->username . " created a group \"$title\" with id $groupId", "Groups");
+
+>>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     header("Location: /my/groups.aspx?gid=" . $groupId);
     exit;
 });
 
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
 $router->get("/search/users", function() {
     $page = new pagebuilder;
     if(isset($_COOKIE["has_read"])){

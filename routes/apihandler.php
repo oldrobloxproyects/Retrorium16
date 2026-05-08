@@ -133,6 +133,7 @@ $router->get('/api/v1/get-stats', function(){
     $friendshipcount = $db->table("friends")->where("status", "accepted")->count();
     $commentcount = $db->table("comments")->count();
     $renderjobcount = $db->table("jobs")->where("type", "2")->count();
+    $playercount = $db->table("activeplayers")->count();
     $unapprovedAssets = $db->table("assets")->where("moderation_status", "Pending")->count();
 
     $deletedcount = $db->table("moderation")->where("type", "deleted")->count();
@@ -145,6 +146,7 @@ $router->get('/api/v1/get-stats', function(){
         "thumbnailCount"=>number_format($thumbnailcount),
         "friendCount"=>number_format($friendshipcount),
         "commentsCount"=>number_format($commentcount),
+        "currentlyActive"=>number_format($playercount),
         "pendingRenderCount"=>number_format($renderjobcount),
         "unnapprovedAssets"=>number_format($unapprovedAssets)
     ];
@@ -3849,7 +3851,7 @@ $router->get('/Game/PlaceLauncher.ashx', function() {
     $buildJoinResponse = function($db, $jobinfo, $serverinfo, $placeId, $placelauncher) use ($sendResponse) {
         $joincode = genJoinCode($serverinfo->ip, $jobinfo->port, $jobinfo->jobid, $placeId);
         $placelauncher["jobid"] = $jobinfo->jobid;
-        $placelauncher["joinScriptUrl"] = "http://www.watrbx.wtf/Game/Join.ashx?joincode={$joincode}";
+        $placelauncher["joinScriptUrl"] = "https://www.watrbx.wtf/Game/Join.ashx?joincode={$joincode}";
         $placelauncher["status"] = 2;
         $sendResponse($placelauncher);
 
@@ -4215,19 +4217,111 @@ $router->get('/game/updateprerollcount', function(){
 
 
 $router->get('/api/v1/get-preroll', function(){
-
-    $return = [
-        "video"=>"https://files.catbox.moe/jxzpx0.mp4"
+    
+    $videoArray = [
+        [
+            "video"=>"/videos/1.mp4",
+            "sponsor_name"=>"watrabi rce",
+            "sponsor_logo"=>"https://watrbx.wtf/ads/tower/9.png"
+        ],
+        [
+            "video"=>"/videos/2.mp4",
+            "sponsor_name"=>"Swagino"
+        ],
+        [
+            "video"=>"/videos/3.mp4",
+            "sponsor_name"=>"hypixel.net"
+        ],
+        [
+            "video"=>"/videos/4.mp4",
+            "sponsor_name"=>"Rockstar Games"
+        ],
+        [
+            "video"=>"/videos/5.mp4",
+            "sponsor_name"=>"Mugny Exposes 6️⃣7️⃣"
+        ],
+        [
+            "video"=>"/videos/6.mp4",
+            "sponsor_name"=>"hypixel.net"
+        ],
+        [
+            "video"=>"/videos/7.mp4",
+            "sponsor_name"=>"w̴̻̝̒͒̈́̈́͆̀h̴̡̰͔̞̯̪͙̲̟̰͈͖̀̂̂͜͜ò̵̰̘͎̱̜̥͚͓̮͖͈̦̬͂ ̸̛̫̦̳̲͓̬̝̞̆̐̈̈́̾͗̚͝í̷͓̫͕̣͉̦̗̖͖̲̫̄̊͑͐̽̇̓̐̐̈͂͒͜͜͠ͅs̴̨̰̝̼̜̱͔̓͋̒̎̕ ̶̧̡̝͉̰̗̖̼̬̜̞̳̹̬̋̊͗̅̍͒̇͝h̸͔̜̺̜̘̔͒̋́͐̀͌̈́́̔̎̏̚ȩ̴̜̞̘̙̭̪̤̖̻̻̝̓"
+        ],
+        [
+            "video"=>"/videos/8.mp4",
+            "sponsor_name"=>"watrabi rce"
+        ],
+        [
+            "video"=>"/videos/9.mp4",
+            "sponsor_name"=>"hypixel.net"
+        ],
+        [
+            "video"=>"/videos/10.mov",
+            "sponsor_name"=>"watrabi rce^2"
+        ],
+        [
+            "video"=>"/videos/11.mp4",
+            "sponsor_name"=>"young rabi"
+        ],
+        [
+            "video"=>"https://cdn.watrbx.wtf/2f76ba55c0eeefe85c3d89300674ab33.mp4",
+            "sponsor_name"=>"bro wtf"
+        ],
+        [
+            "video"=>"/videos/12.mp4",
+            "sponsor_name"=>"eracast wii u minecraft serires "
+        ],
+        [
+            "video"=>"/videos/13.mp4",
+            "sponsor_name"=>"splorkngbob"
+        ],
+        [
+            "video"=>"/videos/14.mp4",
+            "sponsor_name"=>"random tiktok"
+        ],
+        [
+            "video"=>"/videos/15.mp4",
+            "sponsor_name"=>"Epic Games™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ ™ "
+        ],
+        [
+            "video"=>"/videos/16.mov",
+            "sponsor_name"=>"bro"
+        ],
+        [
+            "video"=>"/videos/17.mp4",
+            "sponsor_name"=>"CLIPPED BY MUGNY YT™"
+        ],
+        [
+            "video"=>"/videos/18.mp4",
+            "sponsor_name"=>"CLIPPED BY MUGNY YT™"
+        ],
+        [
+            "video"=>"/videos/19.mp4",
+            "sponsor_name"=>"w̴̻̯̋͂͒̕h̸̢̬͍͇̖͍̬͇̬͔̺̱̲͒̿̈͗͆ͅͅe̸̳̥̼͖̝̳͑́̽̄͘͜͝͠ͅŗ̸̹̖̗͖̲͈̺̹̻̽̇͛̊͋͗́̈́̚͘ĕ̶̥̱̰̗̺̰͇̱͐̔͂͒̽ ̵̜̪̯̖͓̟̥̱̫̝͍̗̋̒̊͋̚͝ḑ̶̤͎̟͙͗̈́͂̊͌̈́͋͜͠ͅi̶̡̧̘̗̲͇͎̩̟̫̭̇͒͒͆̂̋̌́̓̚͘͠ḑ̸̻̲̏̓̈́ͅ ̸̛̣̩̻̭͔̾̓̃͐̇̄̇́t̸̡̛̛͈̼̳̻̬̮̳̫̼̼̑̒͆͆̈́͑̄͋͠j̷̨̛̬͈͇̞̼̖͈́́͆͜ͅ ̶̢̨͙̠͈͔͇͙̘͇̎̑̎͠ͅǵ̸͓͕̒̃̎̇̔̚̚o̶̭͔͔͈͙̪̟͖̯̎̒͒̎̓̔͊͜͠"
+        ],
+        [
+            "video"=>"/videos/20.mp4",
+            "sponsor_name"=>"what does job want"
+        ],
+        [
+            "video"=>"/videos/21.mp4",
+            "sponsor_name"=>"Golden Freddy"
+        ],
+        [
+            "video"=>"/videos/22.mp4",
+            "sponsor_name"=>"ABCBlox"
+        ],
     ];
 
-    header("Content-type: application/json");
-    die(json_encode($return));
+    $randomVideo = array_rand($videoArray);
 
+    return $videoArray[$randomVideo];
 });
 
 $router->get("/universes/{id}/cloudeditenabled", function(){
     header("Content-type: application/json");
-    die(json_encode(["enabled"=>false]));
+    die(json_encode(["enabled"=>true]));
 });
 
 $router->get('/Game/Badge/HasBadge.ashx', function(){
@@ -4559,6 +4653,41 @@ $router->post('/marketplace/submitpurchase', function(){ // todo implement
     header("Content-type: application/json");
 
     die('{"success": true, "receipt": "hi" }');
+});
+
+$router->get('/asset/CharacterFetch.aspx', function(){
+
+    $charapp = "";
+    $placeid = 0;
+
+    if(isset($_GET["placeid"])){
+        $placeid = (int)$_GET["placeid"];
+    }
+
+    if(isset($_GET["userId"])){
+        global $db;
+        $id = (int)$_GET["userId"];
+
+        $allitems = $db->table("wearingitems")->where("userid", $id)->get();
+
+        if(!empty($allitems)){
+            $charapp = "https://www.watrbx.wtf/Asset/BodyColors.ashx?Id=$id;";
+        }
+
+        foreach ($allitems as $item){
+            $assetinfo = $db->table("assets")->where("id", $item->itemid)->first();
+
+            if ($assetinfo === null) {
+                $charapp .= "https://www.watrbx.wtf/asset/?id=". $item->itemid .";";
+            } else {
+                if (!($assetinfo->prodcategory == 19 && false)) {
+                    $charapp .= "https://www.watrbx.wtf/asset/?id=". $item->itemid .";";
+                }
+            }
+        }
+    }
+
+    die($charapp);
 });
 
 $router->get('/CharacterFetch.aspx', function(){

@@ -1,4 +1,11 @@
+<?php
+// top banner thing 
 
+$ads = scandir("../public/ads/banner/");
+$ads = array_diff($ads, array('..', '.'));
+
+$selectedAd = array_rand($ads);
+?>
 
 
 <!DOCTYPE html>
@@ -32,7 +39,7 @@
     </head>
     <body class="abp banner">
         <a class="ad" title="Get Builders Club Today. " href="/Upgrades/BuildersClubMemberships.aspx" target="_top">
-            <img src="/images/17447987256065052340410944960058.jpg" alt="Get Builders Club Today. " height="90" width="728"  />
+            <img src="/ads/banner/<?=$ads[$selectedAd]?>" alt="Get Builders Club Today. " height="90" width="728"  />
         </a>
         
         <div class="ad-annotations " style="width: 728px">

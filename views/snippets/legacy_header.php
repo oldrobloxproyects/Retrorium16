@@ -278,7 +278,7 @@ Roblox.Endpoints.Urls['/authentication/is-logged-in'] = '/authentication/is-logg
 <style type="text/css">
     
 </style>
-<form name="aspnetForm" method="post" action="<?=$_SERVER['REQUEST_URI']?>" id="aspnetForm" class="nav-container no-gutter-ads">
+<form name="aspnetForm" method="post" action="<?=$_SERVER['REQUEST_URI']?>" id="aspnetForm" class="nav-container no-gutter-ads" enctype="multipart/form-data">
 <div>
 <input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
 <input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
@@ -505,7 +505,7 @@ if($ismobile == false){ ?>
                 </li>
                 <li>
                     <a href="/My/Groups.aspx" id="nav-group">
-                        <span class="rbx-icon-nav-group"></span><span class="disabled">Groups</span>
+                        <span class="rbx-icon-nav-group"></span><span>Groups</span>
                     </a>
                 </li>
                 <li>
@@ -614,7 +614,7 @@ if($ismobile == false){ ?>
 
 
 
-        <script type="text/javascript">Roblox.FixedUI.gutterAdsEnabled=false;</script>
+        <script type="text/javascript">Roblox.FixedUI.gutterAdsEnabled=true;</script>
 
         
 

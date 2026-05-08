@@ -102,7 +102,7 @@ function doVisit()
         player = game:GetService("Players"):CreateLocalPlayer(<?=$id?>)
         player.Name = [====[<?=$username?>]====]
     end
-    player.CharacterAppearance = "https://www.watrbx.wtf/CharacterFetch.aspx?userId=<?=$id?>&placeId=1"
+    player.CharacterAppearance = "https://www.watrbx.wtf/Asset/CharacterFetch.aspx?userId=<?=$id?>&placeId=1"
     local propExists, canAutoLoadChar = false
     propExists = pcall(function()  canAutoLoadChar = game.Players.CharacterAutoLoads end)
 

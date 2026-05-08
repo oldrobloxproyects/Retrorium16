@@ -572,7 +572,7 @@ $router->get('/GetAllowedSecurityVersions/', function(){
 $router->get('/GetAllowedMD5Hashes/', function(){
     //die("True");
     header("Content-type: application/json");
-    die('{"data":["c4642f255be2864d84b1b51e6f523409", "94ec96695c555fc41b7218a61f2c29ba"]}');
+    die('{"data":["36aa5c84aedcb3910efccbda2709515f"]}');
 });
 
 $router->get('/game/LoadPlaceInfo.ashx', function(){ //Todo: implement it (not important)

@@ -104,7 +104,7 @@ if(isset($_SERVER['HTTP_USER_AGENT'])){
     };
 </script>
         <script type="text/javascript">
-        Roblox.FixedUI.gutterAdsEnabled = false;
+        Roblox.FixedUI.gutterAdsEnabled = true;
     </script>
     
 

@@ -63,7 +63,11 @@ if (!$currentuser) {
                     <br>
                     <small style="color:#888;">Recommended: square image, PNG or JPG.</small>
                 </div>
+<<<<<<< HEAD
                 <button type="submit" class="btn-large btn-primary">Create Group</button>
+=======
+                <input type="submit" class="btn-large btn-primary" value="Create Group">
+>>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
             </form>
 
         </div>

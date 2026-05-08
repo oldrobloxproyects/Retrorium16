@@ -5967,30 +5967,56 @@ typeof Roblox == "undefined" && (Roblox = {}), Roblox.VideoPreRollDFP = {
         adDisplayContainer = new google.ima.AdDisplayContainer(document.getElementById(this.videoDiv), Roblox.VideoPreRollDFP.videoContent)
     },
     requestAds: function() {
+        var self = Roblox.VideoPreRollDFP;
+        var video = document.getElementById(self.contentElement);
+
         $.get("/api/v1/get-preroll")
-        .done((data) => {
-            const video = document.getElementById(this.contentElement)
-            video.src = data.video;
-            video.play();  
+            .done(function(data) {
+                if (!data || !data.video) {
+                    self.videoCompleted = true;
+                    self.close();
+                    return;
+                }
 
-            Roblox.VideoPreRollDFP.videoStarted = true;
-            Roblox.VideoPreRollDFP.showVideoPreRoll = true;
-            Roblox.VideoPreRollDFP.videoInitialized = true;
+                var titleDiv = document.getElementById("videoPrerollTitleDiv");
+                if (data.sponsor_logo) {
+                    titleDiv.innerHTML = 'Gameplay sponsored by: <img src="' + data.sponsor_logo + '" alt="' + (data.sponsor_name || 'Sponsor') + '" style="height:24px;vertical-align:middle;margin-left:6px;" />';
+                } else if (data.sponsor_name) {
+                    titleDiv.innerHTML = 'Gameplay sponsored by: <strong>' + data.sponsor_name + '</strong>';
+                }
 
-            video.addEventListener("play", () => {
-            Roblox.VideoPreRollDFP.videoStarted = true;
-            Roblox.VideoPreRollDFP.showVideoPreRoll = true;
+                video.src = data.video;
+                video.load();
+
+                // Don't set videoStarted yet — let isPlaying() use videoLoadingTimeout
+                // until the video actually begins, matching original IMA behavior
+
+                video.addEventListener("play", function() {
+                    self.videoStarted = true;
+                });
+
+                video.addEventListener("ended", function() {
+                    self.videoCompleted = true;
+                    self.showVideoPreRoll = false;
+                    self.close();
+                });
+
+                video.addEventListener("error", function() {
+                    self.videoCompleted = true;
+                    self.videoErrored = true;
+                    self.videoLogNote = "AdError";
+                    self.close();
+                });
+
+                video.play().catch(function() {
+                    self.videoCompleted = true;
+                    self.close();
+                });
+            })
+            .fail(function() {
+                self.videoCompleted = true;
+                self.close();
             });
-
-            video.addEventListener("ended", () => {
-            Roblox.VideoPreRollDFP.videoCompleted = true;
-            Roblox.VideoPreRollDFP.showVideoPreRoll = false;
-            Roblox.VideoPreRollDFP.close();
-            });
-
-        });
-
-
     },
     constructUrl: function() {
         var n = "https://pubads.g.doubleclick.net/gampad/ads?impl=s&gdfp_req=1&env=vp&output=xml_vast2&unviewed_position_start=1&url=[referrer_url]&description_url=[description_url]&correlator=[timestamp]",

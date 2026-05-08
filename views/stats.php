@@ -9,7 +9,7 @@ $friendshipcount = $db->table("friends")->where("status", "accepted")->count();
 $commentcount = $db->table("comments")->count();
 $renderjobcount = $db->table("jobs")->where("type", "2")->count();
 $unapprovedAssets = $db->table("assets")->where("moderation_status", "Pending")->count();
-
+$playercount = $db->table("activeplayers")->count();
 $deletedcount = $db->table("moderation")->where("type", "deleted")->count();
 
 $usercount = $usercount - $deletedcount;
@@ -36,6 +36,7 @@ $usercount = $usercount - $deletedcount;
                 <li><span id="thumbCount"><?=number_format($thumbnailcount)?></span> Thumbnails</li>
                 <li><span id="friendCount"><?=number_format($friendshipcount)?></span> Friends</li>
                 <li><span id="commentCount"><?=number_format($commentcount)?></span> Comments</li>
+                <li><span id="currentlyActive"><?=number_format($playercount)?></span> Players Online</li>
                 <li><span id="pendingApproval"><?=number_format($unapprovedAssets)?></span> Items waiting to be approved.</li>
                 <li><span id="pendingItems"><?=number_format($renderjobcount)?></span> Items/Users waiting to be rendered.</li>
             </ul>
@@ -61,6 +62,7 @@ $usercount = $usercount - $deletedcount;
                     updateId("thumbCount", data.thumbnailCount);
                     updateId("friendCount", data.friendCount);
                     updateId("commentCount", data.commentsCount);
+                    updateId("currentlyActive", data.currentlyActive);
                     updateId("pendingItems", data.pendingRenderCount);
                     updateId("pendingApproval", data.unnapprovedAssets);
                 }

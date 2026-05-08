@@ -58,7 +58,7 @@ if(isset($_SERVER['HTTP_USER_AGENT'])){
     Roblox.AdsHelper = Roblox.AdsHelper || {};
 
     Roblox.AdsHelper.toggleAdsSlot = function (slotId, GPTRandomSlotIdentifier) {
-        var gutterAdsEnabled = false;
+        var gutterAdsEnabled = true;
         if (gutterAdsEnabled) {
             googletag.display(GPTRandomSlotIdentifier);
             return;
