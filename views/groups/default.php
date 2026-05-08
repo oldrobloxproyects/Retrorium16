@@ -17,129 +17,6 @@ $pagebuilder->addresource('jsfiles', '/ScriptResource.axd');
 $pagebuilder->setlegacy(true);
 $pagebuilder->set_page_name("Groups");
 $pagebuilder->buildheader();
-<<<<<<< HEAD
-
-$myGroups = [];
-if ($currentuser) {
-    $myGroups = $db->table("hasrole")
-        ->join("group_roles", "group_roles.id", "=", "hasrole.roleid")
-        ->join("groups", "groups.id", "=", "group_roles.groupid")
-        ->where("hasrole.userid", $currentuser->id)
-        ->select(
-            "groups.id",
-            "groups.title",
-            "groups.description",
-            "groups.shout",
-            "groups.robux",
-            "groups.tix",
-            "groups.emblem",
-            "group_roles.priority",
-            new \Pixie\QueryBuilder\Raw("`group_roles`.`name` as `rolename`")
-        )
-        ->get();
-}
-
-$selectedGroupId = isset($_GET["gid"]) ? (int)$_GET["gid"] : null;
-
-if (!$selectedGroupId && !empty($myGroups)) {
-    $selectedGroupId = $myGroups[0]->id;
-}
-
-$selectedGroup  = null;
-$groupOwner     = null;
-$memberCount    = 0;
-$myRoleInGroup  = null;
-$isOwner        = false;
-$groupWallPosts = [];
-$groupMembers   = [];
-$groupGames     = [];
-
-if ($selectedGroupId) {
-    $selectedGroup = $db->table("groups")->where("id", $selectedGroupId)->first();
-
-    if ($selectedGroup) {
-        $ownerRole = $db->table("group_roles")
-            ->where("groupid", $selectedGroupId)
-            ->where("priority", 255)
-            ->first();
-
-        if ($ownerRole) {
-            $ownerMembership = $db->table("hasrole")
-                ->where("roleid", $ownerRole->id)
-                ->first();
-            if ($ownerMembership) {
-                $auth = new authentication();
-                $groupOwner = $auth->getuserbyid($ownerMembership->userid);
-            }
-        }
-
-        $memberCount = $db->table("hasrole")
-            ->join("group_roles", "group_roles.id", "=", "hasrole.roleid")
-            ->where("group_roles.groupid", $selectedGroupId)
-            ->count();
-
-        if ($currentuser) {
-            $myRoleInGroup = $db->table("hasrole")
-                ->join("group_roles", "group_roles.id", "=", "hasrole.roleid")
-                ->where("hasrole.userid", $currentuser->id)
-                ->where("group_roles.groupid", $selectedGroupId)
-                ->select(
-                    "group_roles.priority",
-                    new \Pixie\QueryBuilder\Raw("`group_roles`.`name` as `rolename`")
-                )
-                ->first();
-            $isOwner = $myRoleInGroup && $myRoleInGroup->priority == 255;
-        }
-
-        $groupWallPosts = $db->table("group_wall")
-            ->where("groupid", $selectedGroupId)
-            ->orderBy("id", "DESC")
-            ->limit(10)
-            ->get();
-
-        $groupMembers = $db->table("hasrole")
-            ->join("group_roles", "group_roles.id", "=", "hasrole.roleid")
-            ->join("users", "users.id", "=", "hasrole.userid")
-            ->where("group_roles.groupid", $selectedGroupId)
-            ->select(
-                "users.id",
-                "users.username",
-                new \Pixie\QueryBuilder\Raw("`group_roles`.`name` as `rolename`")
-            )
-            ->get();
-
-        if ($groupOwner) {
-            $groupGames = $db->table("universes")
-                ->where("owner", $groupOwner->id)
-                ->limit(6)
-                ->get();
-        }
-    }
-}
-
-$auth   = new authentication();
-$thumbs = new \watrbx\thumbnails();
-
-// helper to get emblem url
-function groupEmblemUrl($emblem, $size = 150) {
-    return $emblem ? '//cdn.knb.qzz.io/' . $emblem : '/images/defaultimage.png';
-}
-?>
-
-<div id="BodyWrapper">
-    <div id="RepositionBody">
-        <div id="Body" style="width:970px;">
-
-        <style>
-            #Body { padding: 10px; width: 970px; }
-        </style>
-
-        <div id="left-column">
-            <div class="GroupListContainer StandardBox">
-                <div title="Create a new group">
-                    <div class="btn-large btn-primary" style="cursor:pointer"
-                         onclick="window.location.href='/My/CreateGroup.aspx';">
-=======
 
 $myGroups = [];
 if ($currentuser) {
@@ -264,7 +141,6 @@ if($selectedGroupId){
             <div class="GroupListContainer StandardBox">
                 <div title="Create a new group">
                     <div id="CreateGroupBtn" class="btn-large btn-primary" onclick="window.location.replace('/My/CreateGroup.aspx');">
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
                         Create
                     </div>
                 </div>
@@ -281,12 +157,8 @@ if($selectedGroupId){
                                        style="display:inline-block;height:42px;width:42px;cursor:pointer;">
                                         <img src="<?= groupEmblemUrl($g->emblem ?? null, 42) ?>"
                                              height="42" width="42" border="0"
-<<<<<<< HEAD
-                                             alt="<?= htmlspecialchars($g->title) ?>" />
-=======
                                              alt="<?= htmlspecialchars($g->title) ?>"
                                              style="object-fit: contain;"  />
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
                                     </a>
                                 </div>
                                 <div class="GroupListName notranslate">
@@ -324,12 +196,8 @@ if($selectedGroupId){
                         <div class="GroupThumbnail">
                             <img src="<?= groupEmblemUrl($selectedGroup->emblem ?? null) ?>"
                                  height="150" width="150" border="0"
-<<<<<<< HEAD
-                                 alt="<?= htmlspecialchars($selectedGroup->title) ?>" />
-=======
                                  alt="<?= htmlspecialchars($selectedGroup->title) ?>"
                                  style="object-fit: contain;" />
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
                         </div>
                         <div class="GroupOwner">
                             Owned By:
@@ -367,11 +235,7 @@ if($selectedGroupId){
                         <?php if (!empty($selectedGroup->shout)): ?>
                             <div id="GroupStatusPane" class="StatusView" style="margin-top:8px;">
                                 <div class="top">
-<<<<<<< HEAD
-                                    <span class="StatusTextField linkify"><?= htmlspecialchars($selectedGroup->shout) ?></span>
-=======
                                     <span class="StatusTextField linkify"><?= $selectedGroup->shout ?></span>
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
                                 </div>
                                 <div class="bottom">
                                     <?php if ($groupOwner): ?>
@@ -561,11 +425,7 @@ if($selectedGroupId){
 
                     <?php if ($isOwner): ?>
                         <div>
-<<<<<<< HEAD
-                            <input type="submit" value="Group Admin"
-=======
                             <input type="submit" value="Group Admin" name="GroupAdmin"
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
                                    onclick="location.href='/my/groupadmin.aspx?gid=<?= $selectedGroupId ?>';"
                                    class="btn-control btn-control-medium translate" />
                         </div>
@@ -579,15 +439,6 @@ if($selectedGroupId){
                                    onclick="location.href='/Groups/Audit.aspx?groupid=<?= $selectedGroupId ?>';"
                                    class="btn-control btn-control-medium translate" />
                         </div>
-<<<<<<< HEAD
-                    <?php elseif ($myRoleInGroup): ?>
-                        <div>
-                            <input type="submit" value="Leave Group"
-                                   onclick="if(confirm('Are you sure you\'d like to leave this group?')) location.href='/api/v1/group-leave?groupId=<?= $selectedGroupId ?>';"
-                                   class="btn-control btn-control-medium translate" />
-                        </div>
-=======
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
                     <?php endif; ?>
 
                     <?php if ($myRoleInGroup): ?>
@@ -596,14 +447,11 @@ if($selectedGroupId){
                                    onclick="if(confirm('Are you sure you want to make this your primary group?')) location.href='/api/v1/group-setprimary?groupId=<?= $selectedGroupId ?>';"
                                    class="btn-control btn-control-medium translate" />
                         </div>
-<<<<<<< HEAD
-=======
                         <div>
                             <input type="submit" value="Leave Group"
                                    onclick="if(confirm('Are you sure you\'d like to leave this group?')) location.href='/api/v1/group-leave?groupId=<?= $selectedGroupId ?>';"
                                    class="btn-control btn-control-medium translate" />
                         </div>
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
                     <?php endif; ?>
                 </div>
             <?php endif; ?>

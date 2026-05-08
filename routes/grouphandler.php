@@ -1,10 +1,6 @@
 <?php
 
 use watrlabs\api;
-<<<<<<< HEAD
-=======
-use watrlabs\logging\discord;
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
 
 global $router;
 
@@ -14,12 +10,6 @@ $router->post('/api/v1/group-join', function(){
 
     $api = new watrlabs\api();
 
-<<<<<<< HEAD
-=======
-    $discord = new discord();
-    $discord->set_webhook_url($_ENV["GROUPS_WEBHOOK"]);
-
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     if (!$currentuser) { http_response_code(401); die($api::create_error("Not logged in.")); }
 
     $groupId = (int)$_POST["groupId"];
@@ -58,10 +48,6 @@ $router->post('/api/v1/group-join', function(){
         "roleid" => $memberRole->id
     ]);
 
-<<<<<<< HEAD
-=======
-    $discord->internal_log($currentuser->username . " joined group id $groupId", "Groups");
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     die($api::create_success("Joined group!"));
 });
 
@@ -93,13 +79,6 @@ $router->post('/api/v1/group-shout', function(){
 
     $db->table("groups")->where("id", $groupId)->update(["shout" => $shout]);
 
-<<<<<<< HEAD
-=======
-    $discord = new discord();
-    $discord->set_webhook_url($_ENV["GROUPS_WEBHOOK"]);
-    $discord->internal_log($currentuser->username . " posted a group shout \"$shout\" at group $groupId", "Groups");
-
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     die($api::create_success("Shout updated!"));
 });
 
@@ -112,11 +91,7 @@ $router->post('/api/v1/group-wall-post', function(){
     if (!$currentuser) { http_response_code(401); die($api::create_error("Not logged in.")); }
 
     $groupId = (int)$_POST["groupId"];
-<<<<<<< HEAD
     $content = htmlspecialchars(trim($_POST["post"] ?? ""));
-=======
-    $content = trim($_POST["post"] ?? "");
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
 
     if ($content === "") {
         die($api::create_error("Post cannot be empty."));
@@ -139,13 +114,6 @@ $router->post('/api/v1/group-wall-post', function(){
         "date"    => time()
     ]);
 
-<<<<<<< HEAD
-=======
-    $discord = new discord();
-    $discord->set_webhook_url($_ENV["GROUPS_WEBHOOK"]);
-    $discord->internal_log($currentuser->username . " posted a group wall post \"$content\" at group $groupId", "Groups");
-
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     die($api::create_success("Posted!"));
 });
 
@@ -186,13 +154,6 @@ $router->get('/api/v1/group-kick', function(){
         ->where("group_roles.groupid", $groupId)
         ->delete();
 
-<<<<<<< HEAD
-=======
-    $discord = new discord();
-    $discord->set_webhook_url($_ENV["GROUPS_WEBHOOK"]);
-    $discord->internal_log($currentuser->username . " was kicked from group id $groupId", "Groups");
-
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     header("Location: /My/GroupAdmin.aspx?gid=" . $groupId);
     exit;
 });
@@ -303,13 +264,6 @@ $router->post('/api/v1/group-create-role', function(){
         "groupid" => $groupId
     ]);
 
-<<<<<<< HEAD
-=======
-    $discord = new discord();
-    $discord->set_webhook_url($_ENV["GROUPS_WEBHOOK"]);
-    $discord->internal_log($currentuser->username . " created a group role \"$name\", at group $groupId", "Groups");
-
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     header("Location: /My/GroupAdmin.aspx?gid=" . $groupId);
     exit;
 });
@@ -345,13 +299,6 @@ $router->get('/api/v1/group-delete-role', function(){
 
     $db->table("group_roles")->where("id", $roleId)->where("groupid", $groupId)->delete();
 
-<<<<<<< HEAD
-=======
-    $discord = new discord();
-    $discord->set_webhook_url($_ENV["GROUPS_WEBHOOK"]);
-    $discord->internal_log($currentuser->username . " deleted a group role ID: $roleId, at group $groupId", "Groups");
-
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
     header("Location: /My/GroupAdmin.aspx?gid=" . $groupId);
     exit;
 });

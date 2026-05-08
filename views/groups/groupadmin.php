@@ -93,135 +93,13 @@ $pagebuilder->setlegacy(true);
 $pagebuilder->set_page_name("Group Admin - " . htmlspecialchars($group->title));
 $pagebuilder->buildheader();
 ?>
-<<<<<<< HEAD
-
-=======
 </form>
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
 <div id="BodyWrapper">
     <div id="RepositionBody">
         <div id="Body" class="body-width">
 
         <style>
             #Body { padding: 10px; width: 970px; }
-<<<<<<< HEAD
-        </style>
-
-        <div>
-            <h2><?= htmlspecialchars($group->title) ?></h2>
-        </div>
-        <div id="GroupTitle">
-            <div>Owned By:
-                <?php if ($groupOwner): ?>
-                    <a style="color:Purple;font-style:italic;" href="/users/<?= $groupOwner->id ?>/profile">
-                        <?= htmlspecialchars($groupOwner->username) ?>
-                    </a>
-                <?php else: ?>
-                    <em>Unknown</em>
-                <?php endif; ?>
-            </div>
-            <div>Group Funds: <span class="robux"><?= (int)$group->robux ?></span></div>
-        </div>
-
-        <hr style="clear:both;">
-
-        <div class="divider-right menu-area GroupAdminMenu">
-            <div class="verticaltab selected" id="membersTab"><a href="#nav-members">Members</a></div>
-            <div class="verticaltab" id="groupInfoTab"><a href="#nav-groupInfo">Group Info</a></div>
-            <div class="verticaltab" id="rolesTab"><a href="#nav-roles">Roles</a></div>
-            <div class="back-to-groups">
-                <a class="btn-control btn-control-medium translate"
-                   href="/my/groups.aspx?gid=<?= $groupId ?>">Back To My Groups</a>
-            </div>
-        </div>
-
-        <div id="content" class="content-area">
-
-            <!-- MEMBERS TAB -->
-            <div id="members" class="GroupAdminContent">
-                <div id="MembersContainer" class="GroupAdminSubsection">
-                    <h2>Members</h2>
-                    <br>
-                    <div class="GroupAdmin">
-                        <?php foreach ($members as $member):
-                            if ($member->priority == 255) continue; // skip owner, can't kick them
-                        ?>
-                            <div class="GroupMember">
-                                <?php if ($isOwner || $myRole->priority > $member->priority): ?>
-                                    <div class="dropdown">
-                                        <div class="button gear init"></div>
-                                        <ul class="dropdown-list" style="min-width:40px;display:none;">
-                                            <li>
-                                                <a href="/api/v1/group-kick?groupId=<?= $groupId ?>&userId=<?= $member->id ?>"
-                                                   onclick="return confirm('Kick <?= htmlspecialchars($member->username) ?>?');">
-                                                    Kick User
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                <?php endif; ?>
-                                <div class="MemberThumbnail">
-                                    <span class="avatar avatar-headshot-sm card-plain">
-                                        <img src="<?= $thumbs->get_user_thumb($member->id, '150x150', 'headshot') ?>"
-                                             class="avatar-card-image">
-                                    </span>
-                                </div>
-                                <div class="RepeaterText">
-                                    <div class="member-name-container">
-                                        <a class="notranslate" href="/users/<?= $member->id ?>/profile">
-                                            <?= htmlspecialchars($member->username) ?>
-                                        </a>
-                                    </div>
-                                </div>
-                                <?php if ($isOwner || $myRole->priority > $member->priority): ?>
-                                    <form method="POST" action="/api/v1/group-change-role" style="display:inline;">
-                                        <input type="hidden" name="groupId" value="<?= $groupId ?>">
-                                        <input type="hidden" name="userId" value="<?= $member->id ?>">
-                                        <select name="roleId" style="width:100px;"
-                                                onchange="this.form.submit()">
-                                            <?php foreach ($roles as $role):
-                                                if ($role->priority == 255) continue;
-                                            ?>
-                                                <option value="<?= $role->id ?>"
-                                                    <?= $role->id == $member->roleid ? 'selected' : '' ?>>
-                                                    <?= htmlspecialchars($role->name) ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </form>
-                                <?php else: ?>
-                                    <span style="font-size:11px;color:#888;"><?= htmlspecialchars($member->rolename) ?></span>
-                                <?php endif; ?>
-                            </div>
-                            <div class="item-separator"></div>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            </div>
-
-            <!-- GROUP INFO TAB -->
-            <div id="groupInfo" class="GroupAdminContent" style="display:none;">
-                <div class="GroupAdminSubsection" style="display:inline-block;">
-                    <h2>Group Information</h2>
-                    <br>
-                    <?php if ($isOwner): ?>
-                        <form method="POST" action="/api/v1/group-update?groupId=<?= $groupId ?>">
-                            <div style="margin:10px;">
-                                <label>Description</label><br>
-                                <textarea name="description" rows="5" style="width:400px;"
-                                          class="GroupDescriptionEdit"><?= htmlspecialchars($group->description) ?></textarea>
-                            </div>
-                            <div style="text-align:center;">
-                                <input type="submit" value="Save" class="btn-small btn-primary" />
-                            </div>
-                        </form>
-                    <?php else: ?>
-                        <p><?= htmlspecialchars($group->description) ?></p>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-=======
             
             .avatar-card-image {
                 width: 150px;
@@ -342,7 +220,6 @@ $pagebuilder->buildheader();
                 </div>
             </div>
 
->>>>>>> a6f0f8c (add groups, more placeholder ads, preroll, and some other stuff)
             <!-- ROLES TAB -->
             <div id="roles" class="GroupAdminContent" style="display:none;">
                 <div class="GroupAdminSubsection">
