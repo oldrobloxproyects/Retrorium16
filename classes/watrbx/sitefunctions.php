@@ -27,6 +27,7 @@ class sitefunctions {
         $decrypted = openssl_decrypt($text, $this->method, $this->key, 0, $this->iv);
         return $decrypted;
     }
+    
 
     public static function returnPlatform($returnPc = false){
 

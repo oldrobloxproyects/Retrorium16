@@ -423,3 +423,11 @@ $sitebanner = $func->get_setting("SITE_BANNER");
 
 if(!$sitebanner == "" || !$sitebanner == null){ echo '<div class="SystemAlert" style="background-color: red;"><div class="SystemAlertText">'.preg_replace('#\bhttps?://[^\s<]+#i','<a href="$0" target="_blank" rel="noopener">$0</a>',$sitebanner).'</div></div>'; }
 ?>
+<div class="SystemAlert"><div class="SystemAlertText" style="background-color: green;">watrbx is shutting down <span id="timeLeft"></span></div></div>
+<script>
+    const timer = addCountdownTimer(
+        document.getElementById("timeLeft"),
+        1783296000
+    );
+
+</script>

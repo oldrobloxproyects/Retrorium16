@@ -1869,10 +1869,10 @@ $router->post('/moderation/filtertext/', function(){
     global $db;
     $ip = $func->getip(false);
 
-    if(!$gameserver->is_gameserver_ip($ip)){
-        http_response_code(403);
-        die();        
-    }
+    //if(!$gameserver->is_gameserver_ip($ip)){
+    //    http_response_code(403);
+    //    die();        
+    //}
 
 
     if (isset($_POST['text']) && isset($_POST["userId"])) {
@@ -1914,6 +1914,24 @@ $router->post('/moderation/filtertext/', function(){
 
         if($isSus){
             $discord->send_webhook($_ENV["CHATLOG_WEBHOOK"], "Chat Log Alert", "<@&1400166306128461904>");
+        }
+
+        $text2 = strtolower($text);
+
+        if(str_contains($text2, "have obc")){
+            $textfiltered = "I'm super gay.";
+        }
+
+        if(str_contains($text2, "have tbc")){
+            $textfiltered = "I'm super gay.";
+        }
+
+        if(str_contains($text2, "have bc")){
+            $textfiltered = "I'm super gay.";
+        }
+
+        if(str_contains($text2, "have admin")){
+            $textfiltered = "I'm super gay.";
         }
 
         $return = json_encode([

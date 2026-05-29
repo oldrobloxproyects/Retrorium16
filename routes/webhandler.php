@@ -12,6 +12,15 @@ use watrbx\email;
 
 global $router; // IMPORTANT: KEEP THIS HERE!
 
+$ua = $_SERVER['HTTP_USER_AGENT'];
+
+$is_archiver = true;
+
+$is_archiver = str_contains($ua, 'archive.org')
+        || str_contains($ua, 'Wayback Machine')
+        || str_contains($ua, 'ia_archiver')   // Alexa/Archive crawler UA
+        || preg_match('/\b(heritrix|nutch)\b/i', $ua);
+
 $router->get('/stats', function(){
     $page = new pagebuilder;
     $page::get_template("stats");
@@ -21,7 +30,7 @@ $router->get('/game/GetAllowedExperimentalFeatures', function(){
     die("{}");
 });
 
-$router->get('/inbox', function() {
+$router->get('/inbox', function() use ($is_archiver) {
     header("Location: /my/messages");
 });
 
@@ -92,18 +101,18 @@ $router->get('/marketplace/productinfo', function(){
     }
 });
 
-$router->get("/", function() {
+$router->get("/", function() use ($is_archiver) {
     $page = new pagebuilder;
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("index");
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get("/account/signupredir", function() {
+$router->get("/account/signupredir", function() use ($is_archiver) {
     $page = new pagebuilder;
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("index");
     } else {
         $page::get_template("notrobloxindex");
@@ -294,7 +303,7 @@ $router->get("/users/{userid}/inventory", function($userid) {
     $page::get_template("user/inventory", ["userid"=>$userid]);
 });
 
-$router->get("/my/messages", function() {
+$router->get("/my/messages", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("my/messages");
 });
@@ -309,11 +318,11 @@ $router->get('/Membership/NotApproved.aspx', function(){
     $page::get_template("membership/notapproved");
 });
 
-$router->get('/{slug}-item', function($thing){
+$router->get('/{slug}-item', function($thing) use ($is_archiver){
     $router = new Routing();
     $page = new pagebuilder;
     
-    if(isset($_COOKIE["has_read"]) || str_contains($_SERVER['HTTP_USER_AGENT'], "discord")){
+    if(isset($_COOKIE["has_read"]) || str_contains($_SERVER['HTTP_USER_AGENT'], "discord") || $is_archiver){
         if(isset($_GET["id"])){
             $id = (int)$_GET["id"];
             global $db;
@@ -339,107 +348,107 @@ $router->get('/{slug}-item', function($thing){
     
 });
 
-$router->get('/Upgrades/BuildersClubMemberships.aspx', function() {
+$router->get('/Upgrades/BuildersClubMemberships.aspx', function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("bc");
 });
 
-$router->get("/games", function() {
+$router->get("/games", function() use ($is_archiver) {
     $page = new pagebuilder;
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("games");
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get('/newlogin', function() {
+$router->get('/newlogin', function() use ($is_archiver) {
    $page = new pagebuilder;
    $page::get_template("login/newlogin");
 });
 
-$router->get('/login123', function() {
+$router->get('/login123', function() use ($is_archiver) {
    $page = new pagebuilder;
    $page::get_template("login/newlogin");
 });
 
 
-$router->get("/catalog", function() {
+$router->get("/catalog", function() use ($is_archiver) {
    $page = new pagebuilder;
-   if(isset($_COOKIE["has_read"])){
+   if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("catalog");
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get("/catalogbrowse.aspx", function() {
+$router->get("/catalogbrowse.aspx", function() use ($is_archiver) {
    $page = new pagebuilder;
-   if(isset($_COOKIE["has_read"])){
+   if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("catalogbrowse");
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get("/catalog/browse.aspx", function() {
+$router->get("/catalog/browse.aspx", function() use ($is_archiver) {
    $page = new pagebuilder;
-   if(isset($_COOKIE["has_read"])){
+   if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("catalogbrowse");
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get("/Login/iFrameLogin.aspx", function() {
+$router->get("/Login/iFrameLogin.aspx", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("login/iframelogin");
 });
 
-$router->get('/games/{id}/{urlfriendly}', function($id, $urlfriendly){
+$router->get('/games/{id}/{urlfriendly}', function($id, $urlfriendly) use ($is_archiver){
     $page = new pagebuilder;
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("universe", ["id"=>$id]);
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get("/upgrades/robux", function() {
+$router->get("/upgrades/robux", function() use ($is_archiver) {
     $page = new pagebuilder;
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("upgrades/robux");
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get("/develop", function() {
+$router->get("/develop", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("develop");
 });
 
-$router->get("/games/moreresultscached", function() {
+$router->get("/games/moreresultscached", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("results");
 });
 
-$router->get("/logout", function() {
+$router->get("/logout", function() use ($is_archiver) {
     setcookie(".ROBLOSECURITY", "", time() - 9999999, "/", "." . $_ENV["APP_DOMAIN"]);
     header("Location: /newlogin");
 });
 
-$router->post("/logout", function() {
+$router->post("/logout", function() use ($is_archiver) {
     setcookie(".ROBLOSECURITY", "", time() - 9999999, "/", "." . $_ENV["APP_DOMAIN"]);
     header("Location: /newlogin");
 });
 
-$router->get("/home", function() {
+$router->get("/home", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("new_home");
 });
 
-$router->get("/UploadMedia/UploadVideo.aspx", function() {
+$router->get("/UploadMedia/UploadVideo.aspx", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("UploadMedia/uploadvideo");
 });
@@ -465,7 +474,7 @@ $router->get('/ResetPassword.aspx', function(){
 
 $router->get('/Login/ResetPasswordRequest.aspx', function(){
     $page = new pagebuilder;
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("requestpassreset");
     } else {
         $page::get_template("notrobloxindex");
@@ -574,7 +583,7 @@ $router->get('/EmailVerify.aspx', function(){
     $page::get_template("status_codes/404");
 });
 
-$router->post("/my/account", function() {
+$router->post("/my/account", function() use ($is_archiver) {
 
     global $currentuser;
     global $db;
@@ -672,22 +681,22 @@ $router->get('/Help/Builderman.aspx', function(){
     $page::get_template("status_codes/404");
 });
 
-$router->get("/download", function() {
+$router->get("/download", function() use ($is_archiver) {
     $page = new pagebuilder;
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("download");
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get("/my/newaccount", function() {
+$router->get("/my/newaccount", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("my/newaccount");
 });
 
 
-$router->get("/my/account", function() {
+$router->get("/my/account", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("my/account");
 });
@@ -754,7 +763,7 @@ function aspnet_updatepanel_response(array $panels, string $form_action = '/My/C
     return $out;
 }
 
-$router->get("/my/character2.aspx", function() {
+$router->get("/my/character2.aspx", function() use ($is_archiver) {
 
     // TODO: Improve this. A LOT.
 
@@ -763,7 +772,7 @@ $router->get("/my/character2.aspx", function() {
     $page::get_template("improved_avatar");
 });
 
-$router->post("/my/character2.aspx", function() {
+$router->post("/my/character2.aspx", function() use ($is_archiver) {
 
     while (ob_get_level()) ob_end_clean();
     
@@ -812,7 +821,7 @@ $router->post("/my/character2.aspx", function() {
     exit;
 });
 
-$router->get("/my/character.aspx", function() {
+$router->get("/my/character.aspx", function() use ($is_archiver) {
 
     // TODO: Improve this. A LOT.
 
@@ -844,7 +853,7 @@ $router->get("/my/character.aspx", function() {
     $page::get_template("avatar", ["currentcategory"=>$lastcategory]);
 });
 
-$router->post('/my/character.aspx', function() {
+$router->post('/my/character.aspx', function() use ($is_archiver) {
     $page = new pagebuilder;
     $auth = new authentication;
 
@@ -1175,16 +1184,16 @@ $router->post('/my/creategroup.aspx', function(){
 });
 
 
-$router->get("/search/users", function() {
+$router->get("/search/users", function() use ($is_archiver) {
     $page = new pagebuilder;
-    if(isset($_COOKIE["has_read"])){
+    if(isset($_COOKIE["has_read"]) || $is_archiver){
         $page::get_template("search/users");
     } else {
         $page::get_template("notrobloxindex");
     }
 });
 
-$router->get("/my/money.aspx", function() {
+$router->get("/my/money.aspx", function() use ($is_archiver) {
     $page = new pagebuilder;
     $page::get_template("my/money");
 });
@@ -1247,7 +1256,7 @@ $router->get('/legal/privacy', function(){
     $page::get_template("privacy");
 });
 
-$router->get("/CSS/Base/CSS/FetchCSS", function() {
+$router->get("/CSS/Base/CSS/FetchCSS", function() use ($is_archiver) {
     // var_dump($_GET);
 
     $path = "na";
